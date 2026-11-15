@@ -168,16 +168,6 @@ Current highlights:
 
 All of this is configured from the GUI. Users do not need to hand-edit config files.
 
-## Community And Support
-
-For questions or feedback, open a GitHub issue or message me through the WeChat public account.
-
-<img src="docs/assets/wechat-public-account.jpg" alt="WeChat public account" width="220">
-
-The WeChat group is for issue feedback, usage discussion, and feature suggestions.
-
-<img src="docs/assets/wechat-group.png" alt="AI-Agent technical discussion group" width="260">
-
 ## IM Commands
 
 Only `/q` is needed in normal use. Follow the card prompts for other actions.

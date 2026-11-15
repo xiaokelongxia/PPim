@@ -169,12 +169,6 @@ AI Gateway 解决的是“Codex 只认原生模型入口，但用户想用更多
 
 这些能力都在 GUI 中操作，不需要用户手写配置文件。
 
-## 交流与支持
-
-有问题可以提 GitHub issue，也可以关注公众号后直接发消息给我。
-
-<img src="docs/assets/wechat-public-account.jpg" alt="微信公众号" width="220">
-
 ## IM 命令  一个/q 命令就够了. 其它按照提示操作
 
 ```text
