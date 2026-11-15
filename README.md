@@ -3,7 +3,7 @@
 
 [English](README.en.md)
 
-PPim 基于 [happy-loki/codexhub](https://github.com/happy-loki/codexhub) 二次开发，保留原项目功能与界面风格，仅调整项目名称并加入 PPToken 介绍与链接。遵循 [Apache-2.0](LICENSE) 开源许可，原作者版权与贡献记录予以保留，详见 [NOTICE](NOTICE)。产品预览图片沿用上游项目。
+**PPim** 是一款开源的 Codex 远程控制与 AI 网关工具，让手机和电脑上的 AI 编程协作更方便。通过飞书、微信、Telegram 等聊天工具，你可以远程发起任务、查看进度、处理审批，并继续本地的 Codex 会话。内置 AI Gateway 支持多模型渠道配置、模型映射和请求日志，也可搭配 [PPToken（pptoken.cc）](https://pptoken.cc/) API 中转服务使用。支持 macOS、Windows 和 Linux，采用 Apache-2.0 协议开源，方便个人使用与二次开发。
 
 ## PPToken · API 中转站
 
