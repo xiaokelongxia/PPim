@@ -59,7 +59,7 @@ jobs:
       - name: Build Release
         run: |
           set -euo pipefail
-          cargo build --release --features gui --bin ppim
+          cargo build --locked --release --features gui --bin ppim
           strip target/release/ppim
 
       - name: Package Tarball

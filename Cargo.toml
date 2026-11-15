@@ -1,7 +1,7 @@
 # Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 [package]
 name = "ppim"
-version = "0.4.30"
+version = "0.4.31"
 edition = "2024"
 license = "Apache-2.0"
 description = "PPim: local Codex remote control and AI Gateway"

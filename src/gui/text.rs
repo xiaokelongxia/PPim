@@ -1954,6 +1954,31 @@ impl GuiText {
         }
     }
 
+    pub(super) fn pptoken_title(self) -> &'static str {
+        match self.locale {
+            GuiLocale::ZhCn => "PPToken · API 中转站",
+            GuiLocale::EnUs => "PPToken · API Relay Service",
+        }
+    }
+
+    pub(super) fn pptoken_summary(self) -> &'static str {
+        match self.locale {
+            GuiLocale::ZhCn => {
+                "提供 OpenAI、Claude、Gemini、Codex 等模型 API 中转与密钥服务。可选按量计费或订阅套餐，接入方式与价格详见官网。"
+            }
+            GuiLocale::EnUs => {
+                "API relay and key services for OpenAI, Claude, Gemini, Codex, and more. Usage-based billing and subscriptions are available. See the website for setup and pricing."
+            }
+        }
+    }
+
+    pub(super) fn pptoken_website(self) -> &'static str {
+        match self.locale {
+            GuiLocale::ZhCn => "访问 PPToken 官网 · pptoken.cc",
+            GuiLocale::EnUs => "Visit PPToken · pptoken.cc",
+        }
+    }
+
     pub(super) fn diagnostics_export_save_dialog_title(self) -> &'static str {
         match self.locale {
             GuiLocale::ZhCn => "保存连接诊断包",

@@ -59,13 +59,18 @@ For Codex App and the VS Code extension, the usual flow is: download the app -> 
 
 ### 1. Install
 
-Source code is available at [xiaokelongxia/PPim](https://github.com/xiaokelongxia/PPim). This initial open-source publication provides source code; follow the Development section below to build it. Once prebuilt packages are published in this repository's [Releases](https://github.com/xiaokelongxia/PPim/releases), install them as described below.
+Download the package for your platform from the [latest PPim release](https://github.com/xiaokelongxia/PPim/releases/latest):
 
-Download `PPim.dmg` from GitHub Releases, drag it to Applications, then open it. On Windows, run `ppim.exe` from the release package. On Linux, download `PPim Linux x86_64.AppImage`, make it executable, then double-click it.
+| Platform | File | Installation |
+| --- | --- | --- |
+| macOS (Apple Silicon / Intel) | `PPim-v0.4.31-macos-universal.dmg` | Open and drag PPim into Applications |
+| Windows x64 | `PPim-v0.4.31-windows-x64.msi` | Run the installer |
+| Windows x64 portable | `PPim-v0.4.31-windows-x64.zip` | Extract and run PPim.exe |
+| Linux x86_64 | `PPim.Linux.x86_64.AppImage` | Run `chmod +x PPim.Linux.x86_64.AppImage`, then open it |
 
-If macOS warns that the app was downloaded from the internet, confirm the system prompt. If your Linux desktop does not mark the AppImage as executable automatically, run `chmod +x "PPim Linux x86_64.AppImage"` once. The app does not install startup items and does not run in the background automatically.
+The initial Windows packages do not have a publisher certificate. The macOS app is ad-hoc signed and is not Apple-notarized; opening it may require manual confirmation in system security settings. Download only from this repository. Checksums are included in the release's `latest-*.json` files.
 
-Later, use `Help -> Check for Updates` to manually check GitHub Releases for a newer version. The MVP only opens the download page; it does not silently replace the local app.
+Find the PPToken introduction and website link in AI Gateway and Help → About PPim. Use the Help menu to check for updates. The app does not install startup items or start in the background automatically.
 
 ### 2. Open The App
 

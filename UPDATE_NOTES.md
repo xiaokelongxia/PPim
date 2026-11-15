@@ -1,4 +1,4 @@
-- 修复开启 Codey 或 Codex CLI 时，增强启动误提示需要关闭 Codex App 的问题。
-- 新增 GPT-6.1-Sol，并同步现有 GPT 模型配置。
-- 修复 ChatGPT 登录端口被占用时出现授权错误的问题。
-- 完善更新失败提示和诊断记录，方便定位网络问题。
+- 软件界面与安装包统一更名为 PPim。
+- AI Gateway 页面新增 PPToken API 中转站介绍及官网链接。
+- 关于窗口提供中英文 PPToken 介绍和可点击链接。
+- 提供 macOS、Windows 和 Linux 桌面安装包。

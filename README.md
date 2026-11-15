@@ -60,13 +60,18 @@ Codex App 和 VS Code 插件通常只需要：下载程序 -> 配置 AI Gateway 
 
 ### 1. 安装
 
-源码位于 [xiaokelongxia/PPim](https://github.com/xiaokelongxia/PPim)。当前首次开源发布提供源码，可按下方「开发」章节构建；预编译安装包发布后可从本仓库的 [Releases](https://github.com/xiaokelongxia/PPim/releases) 获取，并按以下方式安装。
+从 [PPim 最新版本](https://github.com/xiaokelongxia/PPim/releases/latest) 下载对应平台的安装包：
 
-从 GitHub Releases 下载 `PPim.dmg`，拖到 Applications 后打开。Linux 下载 `PPim Linux x86_64.AppImage` 后赋予执行权限即可双击运行。
+| 平台 | 下载文件 | 安装方式 |
+| --- | --- | --- |
+| macOS（Apple Silicon / Intel） | `PPim-v0.4.31-macos-universal.dmg` | 打开并将 PPim 拖入 Applications |
+| Windows x64 | `PPim-v0.4.31-windows-x64.msi` | 运行安装程序 |
+| Windows x64 便携版 | `PPim-v0.4.31-windows-x64.zip` | 解压并运行 PPim.exe |
+| Linux x86_64 | `PPim.Linux.x86_64.AppImage` | 执行 `chmod +x PPim.Linux.x86_64.AppImage` 后运行 |
 
-第一次打开时，如果 macOS 提示来自互联网，按系统提示确认即可。Windows 直接运行 release 包里的 `ppim.exe`。Linux 如果桌面环境没有自动赋权，可以先执行 `chmod +x "PPim Linux x86_64.AppImage"`。这个 App 不会安装开机启动项，也不会自动常驻后台。
+本次 Windows 包未使用发布者证书签名；macOS 包使用临时签名，未经过 Apple 公证，首次打开可能需要在系统安全设置中手动确认。请仅从本仓库下载，校验信息见发布页的 `latest-*.json`。
 
-后续可以在菜单 `Help -> Check for Updates` 手动检查 GitHub Releases 是否有新版本。当前 MVP 只引导打开下载页，不会静默替换本机程序。
+软件的 AI Gateway 页面和「帮助 → 关于 PPim」都提供 PPToken 介绍及官网链接。后续可在帮助菜单中手动检查更新。这个 App 不会安装开机启动项，也不会自动常驻后台。
 
 ### 2. 打开应用
 

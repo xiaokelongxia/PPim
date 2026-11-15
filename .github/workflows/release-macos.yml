@@ -29,6 +29,7 @@ jobs:
             manifest_name: latest-macos.json
             intel_manifest_name: latest-macos-intel.json
     env:
+      HAS_APPLE_CODESIGN: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 != '' && secrets.APPLE_CODESIGN_IDENTITY != '' }}
       RELEASE_TAG: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
       MACOS_FILE_SLUG: ${{ matrix.file_slug }}
       MACOS_ASSET_KEY: ${{ matrix.asset_key }}
@@ -57,6 +58,7 @@ jobs:
           rm -rf target/release/wxdragon_sys_cmake_build
 
       - name: Import Developer ID Certificate
+        if: env.HAS_APPLE_CODESIGN == 'true'
         env:
           APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -87,10 +89,10 @@ jobs:
 
           # Build wxWidgets as universal (arm64 + x86_64) and compile for native arch
           export WX_OSX_ARCHITECTURES="arm64;x86_64"
-          PATH="$(brew --prefix)/bin:$PATH" cargo build --release --features gui --bin ppim --target aarch64-apple-darwin
+          PATH="$(brew --prefix)/bin:$PATH" cargo build --locked --release --features gui --bin ppim --target aarch64-apple-darwin
 
           # Compile for Intel (wxWidgets libs are already fat, no rebuild needed)
-          PATH="$(brew --prefix)/bin:$PATH" cargo build --release --features gui --bin ppim --target x86_64-apple-darwin
+          PATH="$(brew --prefix)/bin:$PATH" cargo build --locked --release --features gui --bin ppim --target x86_64-apple-darwin
 
           # Create universal binary
           mkdir -p target/release
@@ -130,7 +132,7 @@ jobs:
           cp "target/release/ppim" "$MACOS/$APP_NAME"
           chmod +x "$MACOS/$APP_NAME"
 
-      - name: Sign And Notarize
+      - name: Package App (sign and notarize when configured)
         timeout-minutes: 75
         env:
           APPLE_CODESIGN_IDENTITY: ${{ secrets.APPLE_CODESIGN_IDENTITY }}
@@ -226,16 +228,22 @@ jobs:
             return "$status"
           }
 
-          codesign --force --timestamp --options runtime \
-            --entitlements "$ENTITLEMENTS" \
-            --sign "$APPLE_CODESIGN_IDENTITY" \
-            "$APP"
+          if [ "$HAS_APPLE_CODESIGN" = "true" ]; then
+            codesign --force --timestamp --options runtime \
+              --entitlements "$ENTITLEMENTS" \
+              --sign "$APPLE_CODESIGN_IDENTITY" \
+              "$APP"
 
-          codesign --verify --deep --strict --verbose=2 "$APP"
-          ditto -c -k --keepParent "$APP" "$NOTARY_ZIP"
-          notary_submit "$NOTARY_ZIP"
-          xcrun stapler staple "$APP"
-          rm -f "$NOTARY_ZIP"
+            codesign --verify --deep --strict --verbose=2 "$APP"
+            ditto -c -k --keepParent "$APP" "$NOTARY_ZIP"
+            notary_submit "$NOTARY_ZIP"
+            xcrun stapler staple "$APP"
+            rm -f "$NOTARY_ZIP"
+          else
+            echo "No Developer ID configured: publishing an ad-hoc signed, unnotarized build."
+            codesign --force --deep --sign - "$APP"
+            codesign --verify --deep --strict "$APP"
+          fi
           ditto -c -k --keepParent "$APP" "$ZIP"
 
           # The signed app and update ZIP are self-contained now. Universal
@@ -274,16 +282,20 @@ jobs:
           echo "Creating HFS+ DMG with ${DMG_SIZE_MB} MiB capacity."
           hdiutil create -volname "PPim" -fs HFS+ -size "${DMG_SIZE_MB}m" \
             -srcfolder "$DMG_STAGING" -ov -format UDZO "$DMG"
-          codesign --force --timestamp --sign "$APPLE_CODESIGN_IDENTITY" "$DMG"
-          notary_submit "$DMG"
-          xcrun stapler staple "$DMG"
+          if [ "$HAS_APPLE_CODESIGN" = "true" ]; then
+            codesign --force --timestamp --sign "$APPLE_CODESIGN_IDENTITY" "$DMG"
+            notary_submit "$DMG"
+            xcrun stapler staple "$DMG"
+          fi
           mv "$DMG" "target/dist/${MACOS_DMG_NAME}"
           DMG="target/dist/${MACOS_DMG_NAME}"
 
-          xcrun stapler validate "$APP"
-          xcrun stapler validate "$DMG"
-          spctl --assess --type execute --verbose=4 "$APP"
-          spctl --assess --type open --context context:primary-signature --verbose=4 "$DMG"
+          if [ "$HAS_APPLE_CODESIGN" = "true" ]; then
+            xcrun stapler validate "$APP"
+            xcrun stapler validate "$DMG"
+            spctl --assess --type execute --verbose=4 "$APP"
+            spctl --assess --type open --context context:primary-signature --verbose=4 "$DMG"
+          fi
 
       - name: Write macOS Update Metadata
         if: env.RELEASE_TAG != ''
@@ -329,16 +341,16 @@ jobs:
                       "url": f"{download_base_url}/{dmg_name}",
                       "sha256": sha256(dmg_path),
                       "size": dmg_path.stat().st_size,
-                      "signed": True,
-                      "notarized": True,
+                      "signed": os.environ["HAS_APPLE_CODESIGN"] == "true",
+                      "notarized": os.environ["HAS_APPLE_CODESIGN"] == "true",
                   },
                   sparkle_key: {
                       "type": "app-zip",
                       "url": f"{download_base_url}/{app_zip_name}",
                       "sha256": sha256(app_zip_path),
                       "size": app_zip_path.stat().st_size,
-                      "signed": True,
-                      "notarized": True,
+                      "signed": os.environ["HAS_APPLE_CODESIGN"] == "true",
+                      "notarized": os.environ["HAS_APPLE_CODESIGN"] == "true",
                   },
               },
           }

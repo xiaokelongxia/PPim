@@ -16,3 +16,7 @@ Persisted protocol markers and hash namespaces remain compatible with
 upstream. Original licensing, third-party notices and Git history are retained.
 The existing macOS release test assertion is aligned with the upstream
 workflow's RELEASE_TAG expression; release behavior is unchanged.
+
+PPim 0.4.31: add a PPToken introduction card to AI Gateway and prepare
+PPim desktop installers. macOS packaging supports ad-hoc signing when
+Developer ID credentials are not configured; metadata reports this accurately.

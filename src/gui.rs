@@ -538,6 +538,27 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
     enable_full_repaint_on_resize(&ai_gw_page);
     let ai_gw_sizer = BoxSizer::builder(Orientation::Vertical).build();
 
+    let (pptoken_box, pptoken_section) = card_section(&ai_gw_page, text.pptoken_title());
+    let pptoken_intro = StaticText::builder(&pptoken_box)
+        .with_label(text.pptoken_summary())
+        .build();
+    pptoken_intro.set_foreground_color(theme::theme().ink_secondary);
+    pptoken_intro.wrap(680);
+    pptoken_section.add(&pptoken_intro, 0, SizerFlag::Expand | SizerFlag::All, 12);
+    let pptoken_link = HyperlinkCtrl::builder(&pptoken_box)
+        .with_label(text.pptoken_website())
+        .with_url(PPTOKEN_HOME_URL)
+        .build();
+    pptoken_link.set_normal_colour(theme::theme().accent);
+    pptoken_link.set_visited_colour(theme::theme().accent);
+    pptoken_section.add(
+        &pptoken_link,
+        0,
+        SizerFlag::Left | SizerFlag::Right | SizerFlag::Bottom,
+        12,
+    );
+    ai_gw_sizer.add(&pptoken_box, 0, SizerFlag::Expand | SizerFlag::All, 12);
+
     let (ai_gw_behavior_box, ai_gw_behavior_section) =
         card_section(&ai_gw_page, text.ai_gw_behavior());
     let ai_gw_filter_image_generation = CheckBox::builder(&ai_gw_behavior_box)

@@ -75,7 +75,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          cargo build --release --features gui --bin ppim
+          cargo build --locked --release --features gui --bin ppim
 
       - name: Sign Binaries
         if: env.HAS_WINDOWS_CODESIGN == 'true'

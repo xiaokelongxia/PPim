@@ -1,33 +1,23 @@
-<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
-PPim v0.4.30
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16; see NOTICE. -->
+# PPim v0.4.31
 
-本次更新修复 Windows 增强启动的进程误判和 ChatGPT 登录回调问题，新增 GPT-6.1-Sol，并完善自动更新诊断。
+首个 PPim 桌面安装包版本，基于 CodexHub 0.4.30，保留原有远程控制、IM 接入和 AI Gateway 功能。
 
-## 增强启动
+- 软件标题、菜单、提示、托盘、安装目录和安装包名称统一使用 **PPim**。
+- AI Gateway 页面新增 **PPToken · API 中转站**介绍，以及可点击的 [pptoken.cc](https://pptoken.cc) 官网链接。
+- 「关于 PPim」保留详细服务介绍与链接，支持中文和英文界面。
+- 软件更新入口指向本仓库，保留 Apache-2.0 许可及上游版权说明。
 
-- Windows 预检同时核对官方安装包身份和桌面主程序路径，不再把 npm Codex CLI、后台 app-server 或 Codey 等第三方客户端误认作官方 Codex App。
-- 主检测和备用检测使用一致的身份规则，兼容官方桌面主程序的 Codex.exe 和 ChatGPT.exe 名称。
-- 用户已确认修复后可以通过增强模式启动，并正常看到插件列表。本次没有新增插件门控或修改官方 App 文件。
+## 下载与安装
 
-## 模型目录
+| 平台 | 文件 | 安装方式 |
+| --- | --- | --- |
+| macOS（Apple Silicon / Intel） | `PPim-v0.4.31-macos-universal.dmg` | 打开镜像，将 PPim 拖入 Applications |
+| Windows x64 | `PPim-v0.4.31-windows-x64.msi` | 运行安装程序 |
+| Windows x64 便携版 | `PPim-v0.4.31-windows-x64.zip` | 解压并运行 PPim.exe |
+| Linux x86_64 | `PPim.Linux.x86_64.AppImage` | 赋予执行权限后运行 |
+| Linux x86_64 压缩包 | `PPim.Linux.x86_64.tar.gz` | 解压后运行 bin/ppim |
 
-- 新增 GPT-6.1-Sol，按本次同步的官方目录对齐模型能力、思考等级、上下文和指令字段。
-- 同步现有 GPT 模型的目录变更；第三方模型配置保持不变。
+本次 Windows 安装包未使用发布者证书签名；macOS 安装包使用临时签名，未经过 Apple 公证。系统可能要求手动确认后才能打开。请仅从本仓库下载，SHA-256 与文件大小见对应平台的 `latest-*.json`。
 
-## 登录与更新诊断
-
-- ChatGPT 登录仅使用官方登记的回调端口 1455、1457，修复默认端口占用时随机端口触发 invalid_authorize_request 的问题。
-- 两个回调端口都不可用时明确提示完成或取消其他登录，或导入 auth.json；不会关闭其他程序。
-- 更新检查保留网络错误链、响应状态和耗时，新增更新失败诊断记录，并纳入诊断导出；敏感代理信息与 URL 凭证经过脱敏。
-- 程序内更新提示使用独立的四条简短说明，与 GitHub Release 技术说明分开。
-
-## 验证
-
-- 完整 GUI 功能测试：792 项通过，3 项需要交互环境的测试默认忽略，0 项失败。
-- 增强启动身份识别、登录回调端口选择、更新错误脱敏和模型目录均有回归测试覆盖。
-- 非 GPT 模型目录与上个公开版本保持一致；发布前差异检查通过。
-
-## 已知限制
-
-- Chrome 插件的认证兼容尚未解决。本次只补充新版授权链路的核查文档，没有修改用户认证配置或宣称修复 Chrome 授权。
-- 新增模型是否可调用，仍取决于用户选择的上游渠道和账号权限。
+打开软件后，在 AI Gateway 页面或「帮助 → 关于 PPim」查看 PPToken 介绍与官网链接。PPToken 为可选服务，访问链接不会自动更换模型渠道。
