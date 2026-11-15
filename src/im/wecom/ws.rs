@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{collections::HashMap, time::Duration};
 
 use anyhow::{Context, Result, bail};
@@ -737,7 +738,7 @@ mod tests {
 
     fn state() -> SharedState {
         AppState::new(
-            std::env::temp_dir().join("codexhub-wecom-test.toml"),
+            std::env::temp_dir().join("ppim-wecom-test.toml"),
             AppConfig::default(),
             None,
             None,
@@ -879,7 +880,7 @@ mod tests {
                             "selected_item": [
                                 {
                                     "question_key": "cwd",
-                                    "option_ids": { "option_id": ["D:/work/codexhub"] }
+                                    "option_ids": { "option_id": ["D:/work/ppim"] }
                                 },
                                 {
                                     "question_key": "model",
@@ -907,7 +908,7 @@ mod tests {
                 permission: Some(permission),
                 ..
             }) if request_id == "thread-route-12"
-                && cwd == "D:/work/codexhub"
+                && cwd == "D:/work/ppim"
                 && model == "gpt-5.6-sol"
                 && effort == "xhigh"
                 && permission == "full_access"

@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::collections::HashMap;
 
 use crate::{
@@ -294,7 +295,7 @@ pub(in crate::remote_control_backend) fn source_kind_from_user_agent(
         RemoteControlSourceKind::CodexApp
     } else if user_agent.starts_with("codex_vscode/") {
         RemoteControlSourceKind::Vscode
-    } else if user_agent.starts_with("codexhub/")
+    } else if user_agent.starts_with("ppim/")
         || user_agent.contains("WindowsTerminal")
         || user_agent.contains("Terminal")
     {

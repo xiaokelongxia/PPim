@@ -1,3 +1,4 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # Codex App 模型显示与 `web.run` Provider 取舍
 
 首次记录：2026-07-15；源码复核：2026-09-22。
@@ -29,10 +30,10 @@
 
 不能只修改 `requires_openai_auth`：
 
-- `account_state()` 在 `true` 时读取现有登录信息；没有凭证时不会自动产生 ChatGPT 账号态。CodexHub 管理的本地 `chatgptAuthTokens` 认证与上游 ChatGPT OAuth 渠道凭证是两回事。新版 workspace routing discovery 仍可能使 `account/read` 失败，不能把凭证存在等同于账号读取成功。
+- `account_state()` 在 `true` 时读取现有登录信息；没有凭证时不会自动产生 ChatGPT 账号态。PPim 管理的本地 `chatgptAuthTokens` 认证与上游 ChatGPT OAuth 渠道凭证是两回事。新版 workspace routing discovery 仍可能使 `account/read` 失败，不能把凭证存在等同于账号读取成功。
 - 新版 `models-manager/src/manager.rs` 把 provider 上的 `env_key` 或 `experimental_bearer_token` 也视为 API Key 模式。默认的 `dummy-token` 同样命中该判断，即使 AuthManager 里另有 ChatGPT 账号态。
 - 自定义 `base_url` 下，这条目录发现路径需要 provider 的 `model_catalog_url` 和 `[features].api_key_model_discovery=true`；否则可能在读取远程目录、甚至使用其缓存前直接返回。
-- `model_catalog_url` 必须返回 Codex 模型元数据目录，CodexHub 的 `/ai-gateway/v1/models` 可提供该结构。这是网络目录 URL，不是本地 JSON 文件路径。
+- `model_catalog_url` 必须返回 Codex 模型元数据目录，PPim 的 `/ai-gateway/v1/models` 可提供该结构。这是网络目录 URL，不是本地 JSON 文件路径。
 
 这些条件解决 Core/app-server 的账号响应和目录获取，不足以证明最新 App renderer 一定展示全部模型。历史 Statsig 白名单、模型可见性和账号过滤必须另做实机验证。
 
@@ -53,7 +54,7 @@ api_key_model_discovery = true
 name = "ai-gateway"
 wire_api = "responses"
 requires_openai_auth = false
-http_headers = { x-openai-actor-authorization = "codexhub-local" }
+http_headers = { x-openai-actor-authorization = "ppim-local" }
 supports_standalone_web_search = true
 base_url = "http://127.0.0.1:3847/ai-gateway/v1"
 model_catalog_url = "http://127.0.0.1:3847/ai-gateway/v1/models"
@@ -69,7 +70,7 @@ experimental_bearer_token = "dummy-token"
 5. `chatgpt_base_url` 保持本地后端配置。这个方案不意味着我们已经支持全部 ChatGPT 官方账号功能，也不代表可以撤掉所有增强启动适配。
 6. 不覆盖用户的 `features.image_generation`。最新 Codex 默认开启生图；用户已有 `false` 时保留，Gateway 生图过滤也保持原设置。
 
-已初始化用户在新版 CodexHub 点击“更新 Codex 配置”，即可写入新配置，不必先恢复配置。随后自行重新打开 Codex 客户端以加载新配置。仅升级 CodexHub 可执行文件不会自动改写正在使用的配置。
+已初始化用户在新版 PPim 点击“更新 Codex 配置”，即可写入新配置，不必先恢复配置。随后自行重新打开 Codex 客户端以加载新配置。仅升级 PPim 可执行文件不会自动改写正在使用的配置。
 
 初始化会单独备份原来的 `standalone_web_search`、`api_key_model_discovery` 值，重复初始化不覆盖首份备份。恢复时还原这些值；用户后来关闭或删除的开关不强行改回。旧版备份缺少这部分信息时，在首次写入新开关前补记。恢复仍保留 `ai-gateway` provider 表，便于打开历史会话。
 
@@ -114,7 +115,7 @@ experimental_bearer_token = "dummy-token"
 - `codex-rs/features/src/lib.rs`：feature 名称、默认值和开发状态。
 - `codex-rs/app-server/tests/suite/v2/web_search.rs`：已有自定义 Provider + standalone capability 的搜索回合测试；该测试使用 `requires_openai_auth=false`，不等于本候选组合已实测。
 
-2026-09-24 实现验证：`cargo test --locked --features gui --bin codexhub --quiet` 为 779 项通过、2 项忽略、0 项失败；`cargo fmt --all -- --check` 和 `git diff --check` 通过。回归覆盖重复初始化后的开关恢复、用户后续改动保留、旧备份补记、内联 TOML 配置保留，以及从 `true` 恢复 Actor 配置后保留其他 headers、生图和 WebSocket 偏好。真实客户端工具注册、上游搜索及生图结果仍需联调。
+2026-09-24 实现验证：`cargo test --locked --features gui --bin ppim --quiet` 为 779 项通过、2 项忽略、0 项失败；`cargo fmt --all -- --check` 和 `git diff --check` 通过。回归覆盖重复初始化后的开关恢复、用户后续改动保留、旧备份补记、内联 TOML 配置保留，以及从 `true` 恢复 Actor 配置后保留其他 headers、生图和 WebSocket 偏好。真实客户端工具注册、上游搜索及生图结果仍需联调。
 
 ## 历史记录范围
 
@@ -125,7 +126,7 @@ experimental_bearer_token = "dummy-token"
 目前没有一个只靠公开配置的组合，可以同时满足以下全部目标：
 
 1. Provider 名称保持 `ai-gateway`。
-2. Codex App 显示 CodexHub 的完整自定义模型列表。
+2. Codex App 显示 PPim 的完整自定义模型列表。
 3. GPT-5.6 Responses Lite 注册原生 `web.run`。
 4. 保持本地压缩，不进入 OpenAI Remote Compact V2。
 5. 不修改 Codex App 本体，不代理或替换 Codex App 自己的 app-server。
@@ -137,7 +138,7 @@ experimental_bearer_token = "dummy-token"
 | 方案 1 | `ai-gateway + requires_openai_auth=false + Actor Authorization` | `web.run`、本地压缩、增强模式下的 Codex App 模型显示 | 普通启动下的模型显示；账号态相关的 curated 市场 |
 | 方案 2 | `ai-gateway + requires_openai_auth=true` | 模型显示、账号态、本地压缩 | `web.run` 注册 |
 
-CodexHub 不修改 ASAR，也不接管默认官方入口。需要完整模型列表时，用户从 CodexHub 主动使用增强模式启动。
+PPim 不修改 ASAR，也不接管默认官方入口。需要完整模型列表时，用户从 PPim 主动使用增强模式启动。
 
 ## 2. 方案 1：Actor Authorization
 
@@ -153,7 +154,7 @@ wire_api = "responses"
 requires_openai_auth = false
 base_url = "http://127.0.0.1:3847/ai-gateway/v1"
 experimental_bearer_token = "dummy-token"
-http_headers = { x-openai-actor-authorization = "codexhub-local" }
+http_headers = { x-openai-actor-authorization = "ppim-local" }
 ```
 
 ### 2.1 已解决的能力
@@ -196,12 +197,12 @@ Codex App renderer 随后得到 `authMethod=null`，进入 pre-login Statsig 路
 https://ab.chatgpt.com/v1
 ```
 
-它不会调用 CodexHub 的 `/wham/statsig/bootstrap`。官方 Statsig dynamic config `107580212` 中的 `available_models` 和 `use_hidden_models` 会再次过滤 app-server 的 `model/list`，最终只显示官方白名单模型。
+它不会调用 PPim 的 `/wham/statsig/bootstrap`。官方 Statsig dynamic config `107580212` 中的 `available_models` 和 `use_hidden_models` 会再次过滤 app-server 的 `model/list`，最终只显示官方白名单模型。
 
 所以即使以下链路都正常，Codex App 下拉框仍可能看不到 DeepSeek、Grok、GLM、Opus 和 Sonnet：
 
 ```text
-CodexHub /models
+PPim /models
   -> Codex Core ModelsManager
   -> app-server model/list
   -> Remote Control 可见
@@ -210,9 +211,9 @@ CodexHub /models
 
 ### 2.3 可选增强启动
 
-CodexHub 可以用 loopback-only CDP 启动 Codex App，在 renderer 第一帧增量合并 Statsig `107580212` 和关键 gate。该模式已实机验证完整显示 DeepSeek、Grok、GLM、Opus 和 Sonnet，同时保留官方 primary runtime 和插件配置。
+PPim 可以用 loopback-only CDP 启动 Codex App，在 renderer 第一帧增量合并 Statsig `107580212` 和关键 gate。该模式已实机验证完整显示 DeepSeek、Grok、GLM、Opus 和 Sonnet，同时保留官方 primary runtime 和插件配置。
 
-增强模式不修改 ASAR、LevelDB 或快捷方式，只影响本次由 CodexHub 启动的 Codex App。VS Code 插件和用户从官方入口普通启动的 Codex App 不受影响。
+增强模式不修改 ASAR、LevelDB 或快捷方式，只影响本次由 PPim 启动的 Codex App。VS Code 插件和用户从官方入口普通启动的 Codex App 不受影响。
 
 ### 2.4 插件市场与账号态副作用
 
@@ -240,21 +241,21 @@ openai-curated-remote
 1. `plugins=true`、`remote_plugin=true`，Statsig gate `4218407052=true`；
 2. 左侧“插件”入口仍存在；
 3. `openai-bundled` 和 `openai-primary-runtime` 共 10 个本地插件正常显示，包括 Computer Use、Chrome、Documents、PDF、Spreadsheets、Presentations、LaTeX 和 Visualize；
-4. 本地 `openai-curated` manifest 仍有 25 个经过 CodexHub 过滤、理论上可本地使用的插件，但查询键被标记为 `openai-curated-marketplaces-hidden`，renderer 不渲染它们；
-5. `/backend-api/ps/plugins/list` 仍被请求，因此问题不是 CodexHub 路由中断，也不是增强模式漏补 Statsig gate。
+4. 本地 `openai-curated` manifest 仍有 25 个经过 PPim 过滤、理论上可本地使用的插件，但查询键被标记为 `openai-curated-marketplaces-hidden`，renderer 不渲染它们；
+5. `/backend-api/ps/plugins/list` 仍被请求，因此问题不是 PPim 路由中断，也不是增强模式漏补 Statsig gate。
 
 增强模式不修改 React Auth Context，也不会把 `authMethod=null` 伪造成 ChatGPT 登录态。2026-07-21 起，它除模型、语言和已确认的功能 gate 外，还会对本地 curated 插件目录做窄范围展示适配，详见 2.6 节。
 
 ### 2.5 Apps/Connectors 是另一条链路
 
-CodexHub 当前还会写入：
+PPim 当前还会写入：
 
 ```toml
 [features]
 apps = false
 ```
 
-该开关关闭的是 `codex_apps` MCP 以及依赖 ChatGPT 官方后端的 Apps/Connectors，例如 Gmail、Google Drive 等；它不关闭本地 plugin、skill、Computer Use 或 Chrome。CodexHub 尚未实现官方 `.../backend-api/wham/apps` streamable HTTP 后端，因此不能为了恢复入口而直接改成 `apps=true`，否则只会展示无法工作的功能并产生 MCP 启动错误。
+该开关关闭的是 `codex_apps` MCP 以及依赖 ChatGPT 官方后端的 Apps/Connectors，例如 Gmail、Google Drive 等；它不关闭本地 plugin、skill、Computer Use 或 Chrome。PPim 尚未实现官方 `.../backend-api/wham/apps` streamable HTTP 后端，因此不能为了恢复入口而直接改成 `apps=true`，否则只会展示无法工作的功能并产生 MCP 启动错误。
 
 ### 2.6 本地 curated 插件展示适配
 
@@ -322,7 +323,7 @@ requires_openai_auth = true
 
 但 `is_openai()` 不只控制 Web Search。它还会影响 OpenAI 私有行为，包括 Remote Compact V2、请求编码、认证和其他 Provider 能力判断。
 
-CodexHub 的上游可能是 Grok、DeepSeek、GLM 或 Anthropic。为了开启搜索而把整个 Gateway 伪装成 OpenAI，会扩大协议影响范围，并重新引入跨 Provider 密文、压缩结果和会话迁移问题。因此不采用。
+PPim 的上游可能是 Grok、DeepSeek、GLM 或 Anthropic。为了开启搜索而把整个 Gateway 伪装成 OpenAI，会扩大协议影响范围，并重新引入跨 Provider 密文、压缩结果和会话迁移问题。因此不采用。
 
 ## 5. 已评估但暂不采用的方案
 

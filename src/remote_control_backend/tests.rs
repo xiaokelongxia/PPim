@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::collections::HashMap;
 
 use axum::{Json, extract::State, response::IntoResponse};
@@ -16,9 +17,9 @@ use crate::{
 
 fn test_state() -> SharedState {
     let mut config = AppConfig::default();
-    config.state_path = std::env::temp_dir().join(format!("codexhub-test-{}.json", uuid_like()));
+    config.state_path = std::env::temp_dir().join(format!("ppim-test-{}.json", uuid_like()));
     AppState::new(
-        std::env::temp_dir().join("codexhub-test-config.toml"),
+        std::env::temp_dir().join("ppim-test-config.toml"),
         config,
         None,
         None,

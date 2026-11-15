@@ -1,10 +1,11 @@
+# Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 /target
 /target-verify
 /outputs
 .DS_Store
 config.toml
 chatgpt-auth/
-codexhub-state.json
+ppim-state.json
 *.log
 .im/
 .claude/

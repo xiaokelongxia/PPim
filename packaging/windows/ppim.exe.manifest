@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <assemblyIdentity
     version="0.2.0.0"
     processorArchitecture="*"
-    name="codexhub"
+    name="ppim"
     type="win32" />
-  <description>CodexHub</description>
+  <description>PPim</description>
   <dependency>
     <dependentAssembly>
       <assemblyIdentity

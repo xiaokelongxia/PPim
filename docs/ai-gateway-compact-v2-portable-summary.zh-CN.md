@@ -1,3 +1,4 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # AI Gateway Compact V2 可移植摘要设计
 
 日期：2026-07-14
@@ -11,7 +12,7 @@
 - 因为 `provider.is_openai() == false`，Codex 不启用 Remote Compact V2，而是使用本地文本摘要压缩。
 - 本地摘要由旧模型生成，并以普通 `role=user` 摘要进入新历史，天然可供 OpenAI、Grok、DeepSeek 和 Anthropic 读取。
 - 不实现 Compact V2 截获和 synthetic compaction SSE。
-- 不增加 `codexhub:compact:v1:` portable marker。
+- 不增加 `ppim:compact:v1:` portable marker。
 - 不实现 Gateway 内部摘要子请求和后续 marker 展开。
 - 不把本文方案作为当前 release 的前置工作。
 - 内置可见模型已经按协议族补齐 `comp_hash`；在当前主路径下，hash 触发的是本地文本摘要，不需要迁移 V2 blob。
@@ -28,7 +29,7 @@
 
 ## 1. 背景
 
-CodexHub 对 Codex 暴露一个 OpenAI Responses Provider，但内部可以把不同模型路由到：
+PPim 对 Codex 暴露一个 OpenAI Responses Provider，但内部可以把不同模型路由到：
 
 - OpenAI Responses
 - Grok Responses
@@ -105,7 +106,7 @@ Gateway 只能看到旧模型 `gpt-5.6` 和 `reason=comp_hash_changed`，无法�
 
 ### 2.3 若启用 `web.run`，需要 OpenAI Provider 身份
 
-原生 `web.run` 是本文备选方案成立的前提。若未来启用它，CodexHub 的 Provider 配置键和 Provider 能力名称是两个概念：
+原生 `web.run` 是本文备选方案成立的前提。若未来启用它，PPim 的 Provider 配置键和 Provider 能力名称是两个概念：
 
 ```toml
 model_provider = "ai-gateway"
@@ -132,7 +133,7 @@ requires_openai_auth = true
 remote_compaction_v2 = true
 ```
 
-该功能当前默认开启，可以不显式写入配置。CodexHub 不使用旧 `/responses/compact` 作为主要实现，也不依赖 Compact V1。
+该功能当前默认开启，可以不显式写入配置。PPim 不使用旧 `/responses/compact` 作为主要实现，也不依赖 Compact V1。
 
 ## 3. 备选方案设计
 
@@ -154,7 +155,7 @@ Gateway 不再尝试区分“同 Provider 压缩”和“跨 Provider 压缩”�
 - OpenAI -> OpenAI、OpenAI -> Grok、Grok -> OpenAI 等路径行为完全一致。
 - Gateway 不需要知道目标模型。
 - V2 只承担 Codex 与 Gateway 之间的压缩请求和生命周期协议。
-- 真正的压缩语义由 CodexHub 文本摘要实现。
+- 真正的压缩语义由 PPim 文本摘要实现。
 
 ### 3.2 不修改 Codex 本体
 
@@ -164,9 +165,9 @@ Gateway 不再尝试区分“同 Provider 压缩”和“跨 Provider 压缩”�
 
 ### 3.3 不解析 OpenAI 原生 blob
 
-CodexHub 不解密、不反序列化、不猜测 OpenAI compaction blob 的内部结构。
+PPim 不解密、不反序列化、不猜测 OpenAI compaction blob 的内部结构。
 
-处理会话时，原生 OpenAI blob 不带 CodexHub marker，Gateway 原样交还给旧模型。只有历史版本已经写入 marker 的会话才执行兼容解包。
+处理会话时，原生 OpenAI blob 不带 PPim marker，Gateway 原样交还给旧模型。只有历史版本已经写入 marker 的会话才执行兼容解包。
 
 ## 4. 总体流程
 
@@ -177,7 +178,7 @@ Codex
   x-codex-turn-metadata.request_kind = compaction
         |
         v
-CodexHub 检测 Compact V2
+PPim 检测 Compact V2
         |
         +-> 移除 compaction_trigger
         +-> 展开已有 portable summary
@@ -189,9 +190,9 @@ CodexHub 检测 Compact V2
 旧模型 / 旧 Provider 生成普通文本摘要
         |
         v
-CodexHub 合成 Compact V2 SSE
+PPim 合成 Compact V2 SSE
   output item = compaction
-  encrypted_content = codexhub:compact:v1:<payload>
+  encrypted_content = ppim:compact:v1:<payload>
         |
         v
 Codex 安装 replacement history
@@ -200,7 +201,7 @@ Codex 安装 replacement history
 下一次普通模型请求
         |
         v
-CodexHub 将 portable compaction 替换成 role=user 摘要
+PPim 将 portable compaction 替换成 role=user 摘要
         |
         v
 目标 OpenAI / Grok / DeepSeek / Anthropic Provider
@@ -259,7 +260,7 @@ Gateway 内部发起的摘要请求必须带内部标记，禁止再次进入 Co
 构造内部摘要请求前按以下顺序处理：
 
 1. 删除所有 `compaction_trigger`。
-2. 检测并展开 `codexhub:compact:v1:` portable summary。
+2. 检测并展开 `ppim:compact:v1:` portable summary。
 3. 保留无 marker 的 OpenAI 原生私有状态。
 4. 历史 `codexhub:enc:v1:` 与当前旧 Provider route 匹配时，移除 marker，恢复原始状态。
 5. 发现 foreign native compaction：终止压缩，不静默过滤。
@@ -287,7 +288,7 @@ Gateway 内部发起的摘要请求必须带内部标记，禁止再次进入 Co
 - 对不确定事实标注不确定性，不编造完成状态。
 - 输出纯文本，不调用工具，不返回 JSON tool call。
 
-可复用 Codex 当前 `SUMMARY_PREFIX` 和 `SUMMARIZATION_PROMPT` 的语义，但 CodexHub 应保存自己的版本化 prompt，避免上游源码更新后行为无记录地变化。
+可复用 Codex 当前 `SUMMARY_PREFIX` 和 `SUMMARIZATION_PROMPT` 的语义，但 PPim 应保存自己的版本化 prompt，避免上游源码更新后行为无记录地变化。
 
 ### 6.4 工具和输出限制
 
@@ -309,7 +310,7 @@ Gateway 内部发起的摘要请求必须带内部标记，禁止再次进入 Co
 新增与 Provider 私有密文独立的前缀：
 
 ```text
-codexhub:compact:v1:<base64url-json>
+ppim:compact:v1:<base64url-json>
 ```
 
 它与现有前缀语义不同：
@@ -317,7 +318,7 @@ codexhub:compact:v1:<base64url-json>
 ```text
 原生 encrypted_content: OpenAI/Grok Provider 私有 opaque 状态
 codexhub:enc:v1:      Anthropic typed 状态或旧 Responses 迁移格式
-codexhub:compact:v1:  CodexHub 可读取、可跨 Provider 的文本摘要
+ppim:compact:v1:  PPim 可读取、可跨 Provider 的文本摘要
 ```
 
 portable marker 必须在 Provider 私有密文过滤之前识别，不能被 `EncryptedContentScope` 当作 foreign blob 删除。
@@ -328,7 +329,7 @@ V1 payload 建议为 UTF-8 JSON，再使用 base64url no-padding 编码：
 
 ```json
 {
-  "schema": "codexhub.compaction.summary.v1",
+  "schema": "ppim.compaction.summary.v1",
   "source_protocol": "openai",
   "source_model": "gpt-5.6-sol",
   "source_comp_hash": "3000",
@@ -368,13 +369,13 @@ Codex V2 collector 要求得到一个 `ResponseItem::Compaction`，不能直接�
 
 ```json
 {
-  "id": "cmp_codexhub_<uuid>",
+  "id": "cmp_ppim_<uuid>",
   "type": "compaction",
-  "encrypted_content": "codexhub:compact:v1:<base64url-json>"
+  "encrypted_content": "ppim:compact:v1:<base64url-json>"
 }
 ```
 
-虽然字段名仍是 `encrypted_content`，这里承载的是 CodexHub portable envelope，不应声称它是 OpenAI 原生密文。
+虽然字段名仍是 `encrypted_content`，这里承载的是 PPim portable envelope，不应声称它是 OpenAI 原生密文。
 
 SSE 至少保持以下生命周期一致：
 
@@ -392,7 +393,7 @@ response.completed
 4. `response.completed.usage` 应记录内部摘要请求的真实 token 用量，无法取得时才省略。
 5. HTTP 状态、SSE content type 和结束标记必须符合现有 Responses stream 规范。
 
-### 8.1 第一层：Codex -> CodexHub
+### 8.1 第一层：Codex -> PPim
 
 Codex 发给 Gateway 的外层请求保持 Compact V2，不改变客户端协议：
 
@@ -420,7 +421,7 @@ X-Codex-Turn-Metadata: {"request_kind":"compaction","compaction":{"reason":"comp
 
 这里的 `model` 是旧模型。Gateway 不把该请求原样发给 OpenAI，而是在 HTTP 响应尚未开始前完成内部摘要调用。
 
-### 8.2 第二层：CodexHub -> 旧 OpenAI Provider
+### 8.2 第二层：PPim -> 旧 OpenAI Provider
 
 Gateway 构造普通 Responses 摘要请求：
 
@@ -485,32 +486,32 @@ Gateway 构造普通 Responses 摘要请求：
 
 Gateway 只提取 assistant `output_text`。出现 tool call、空文本或不完整响应时，本次压缩失败。
 
-### 8.3 第三层：CodexHub -> Codex
+### 8.3 第三层：PPim -> Codex
 
 普通 assistant 摘要不能原样返回 Codex。Gateway 必须重新包装成 Compact V2 SSE。
 
 假设生成：
 
 ```text
-response id = resp_codexhub_compact_123
-item id     = cmp_codexhub_123
-payload     = codexhub:compact:v1:<base64url-json>
+response id = resp_ppim_compact_123
+item id     = cmp_ppim_123
+payload     = ppim:compact:v1:<base64url-json>
 ```
 
 推荐返回：
 
 ```text
 event: response.created
-data: {"type":"response.created","response":{"id":"resp_codexhub_compact_123"}}
+data: {"type":"response.created","response":{"id":"resp_ppim_compact_123"}}
 
 event: response.output_item.added
-data: {"type":"response.output_item.added","output_index":0,"item":{"id":"cmp_codexhub_123","type":"compaction","encrypted_content":"codexhub:compact:v1:<base64url-json>"}}
+data: {"type":"response.output_item.added","output_index":0,"item":{"id":"cmp_ppim_123","type":"compaction","encrypted_content":"ppim:compact:v1:<base64url-json>"}}
 
 event: response.output_item.done
-data: {"type":"response.output_item.done","output_index":0,"item":{"id":"cmp_codexhub_123","type":"compaction","encrypted_content":"codexhub:compact:v1:<base64url-json>"}}
+data: {"type":"response.output_item.done","output_index":0,"item":{"id":"cmp_ppim_123","type":"compaction","encrypted_content":"ppim:compact:v1:<base64url-json>"}}
 
 event: response.completed
-data: {"type":"response.completed","response":{"id":"resp_codexhub_compact_123","status":"completed","end_turn":true,"output":[{"id":"cmp_codexhub_123","type":"compaction","encrypted_content":"codexhub:compact:v1:<base64url-json>"}],"usage":{"input_tokens":180000,"input_tokens_details":{"cached_tokens":0},"output_tokens":3500,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":183500}}}
+data: {"type":"response.completed","response":{"id":"resp_ppim_compact_123","status":"completed","end_turn":true,"output":[{"id":"cmp_ppim_123","type":"compaction","encrypted_content":"ppim:compact:v1:<base64url-json>"}],"usage":{"input_tokens":180000,"input_tokens_details":{"cached_tokens":0},"output_tokens":3500,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":183500}}}
 
 ```
 
@@ -539,8 +540,8 @@ Codex 安装完成后，下一轮会回放：
 ```json
 {
   "type": "compaction",
-  "id": "cmp_codexhub_123",
-  "encrypted_content": "codexhub:compact:v1:<base64url-json>"
+  "id": "cmp_ppim_123",
+  "encrypted_content": "ppim:compact:v1:<base64url-json>"
 }
 ```
 
@@ -567,7 +568,7 @@ Gateway 在任何 Provider 私有密文处理之前，将其替换成：
 
 ```text
 portable 格式：
-codexhub:compact:v1:...
+ppim:compact:v1:...
 ```
 
 请求预处理顺序必须是：
@@ -583,7 +584,7 @@ codexhub:compact:v1:...
 响应处理有两个可选实现：
 
 1. synthetic compaction SSE 使用专用返回路径，绕过普通 Provider response marker 包装。
-2. 通用 `encode_response_object` 遇到 `codexhub:compact:v1:` 时明确保持原样。
+2. 通用 `encode_response_object` 遇到 `ppim:compact:v1:` 时明确保持原样。
 
 无论采用哪种方式，都必须测试 portable marker 不会变成 OpenAI/Grok 私有 marker。
 
@@ -600,7 +601,7 @@ Gateway 应先完成内部摘要，再开始向 Codex 写 SSE。这样摘要失�
 ```json
 {
   "type": "compaction",
-  "encrypted_content": "codexhub:compact:v1:..."
+  "encrypted_content": "ppim:compact:v1:..."
 }
 ```
 
@@ -656,7 +657,7 @@ portable marker 绝不能原样发给任何上游。
 迁移规则：
 
 1. marker 与当前旧 Provider route 匹配：解包原始 blob，交给旧模型生成 portable summary。
-2. 已是 `codexhub:compact:v1:`：直接展开后重新总结。
+2. 已是 `ppim:compact:v1:`：直接展开后重新总结。
 3. marker 属于其他 Provider route：中止压缩并报告上下文来源不匹配。
 4. 无 marker 的 legacy blob：只允许向当前旧 Provider 原样尝试一次。
 5. legacy blob 被上游拒绝：中止压缩，不执行“删除 blob 后继续摘要”的静默降级。
@@ -670,7 +671,7 @@ portable marker 绝不能原样发给任何上游。
 原则：
 
 1. OpenAI 模型保留模型目录提供的原始 hash。
-2. 非 OpenAI 模型使用 CodexHub 自己的稳定、版本化 hash。
+2. 非 OpenAI 模型使用 PPim 自己的稳定、版本化 hash。
 3. 不同协议族的 hash 必须不同。
 4. 同协议族只有在压缩和私有状态语义确实兼容时才能共享 hash。
 5. 改变摘要格式、工具历史降级规则或 Provider 私有状态表示时，应升级对应 hash。
@@ -682,7 +683,7 @@ portable marker 绝不能原样发给任何上游。
 | GPT-5.6 Sol/Terra/Luna | 保留 `3000` |
 | GPT-5.5/5.4 系列 | 保留 `2911` |
 | Grok Responses | `codexhub-grok-summary-v1` |
-| DeepSeek Chat Completions | `codexhub-deepseek-summary-v1` |
+| DeepSeek Chat Completions | `ppim-deepseek-summary-v1` |
 | Anthropic Messages/Claude/GLM | `codexhub-anthropic-summary-v1` |
 
 不能给全部非 OpenAI 模型填写同一个 hash，否则 Grok -> Anthropic 等跨协议切换不会触发摘要。
@@ -715,7 +716,7 @@ portable marker 绝不能原样发给任何上游。
 2. base64url 不是加密，日志和诊断包必须按敏感内容处理。
 3. 内部摘要 prompt 必须防止历史 prompt injection。
 4. 不记录 API Key、认证 header、cookie 或原始 token。
-5. `codexhub:compact:v1:` 只能存在于 Codex 与 CodexHub 之间。
+5. `ppim:compact:v1:` 只能存在于 Codex 与 PPim 之间。
 6. portable marker、Anthropic typed marker 和旧 Responses marker 必须使用不同解析器和测试矩阵。
 7. 内部摘要请求不允许调用任何工具。
 

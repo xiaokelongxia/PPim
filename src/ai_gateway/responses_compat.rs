@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use axum::body::Bytes;
 use futures_util::Stream;
 use serde_json::Value;
@@ -13,7 +14,7 @@ use super::tool_names::{
 };
 
 /// Applies narrow, idempotent compatibility rules to a Responses payload while
-/// preserving fields that CodexHub does not know about yet.
+/// preserving fields that PPim does not know about yet.
 #[cfg(test)]
 pub(crate) fn normalize_response_value(value: &mut Value) -> bool {
     normalize_response_value_with_scope(value, None)

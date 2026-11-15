@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use super::*;
 use crate::ai_gateway::config::{ProviderConfig, ProviderType};
 use axum::{Json, Router, routing::get};
@@ -189,7 +190,7 @@ async fn openai_api_key_channel_probes_and_reuses_native_websocket() {
         .insert("session_id", "api-session".parse().unwrap());
     handshake.headers_mut().insert(
         "x-openai-actor-authorization",
-        "codexhub-local".parse().unwrap(),
+        "ppim-local".parse().unwrap(),
     );
     let (mut socket, _) = tokio_tungstenite::connect_async(handshake).await.unwrap();
     for index in 0..2 {

@@ -1,3 +1,4 @@
+# Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 name: release-windows
 
 on:
@@ -60,8 +61,8 @@ jobs:
 
           "APP_VERSION=$appVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "PRODUCT_VERSION=$productVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "WINDOWS_ZIP_NAME=CodexHub-$appVersion-windows-x64.zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "WINDOWS_MSI_NAME=CodexHub-$appVersion-windows-x64.msi" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "WINDOWS_ZIP_NAME=PPim-$appVersion-windows-x64.zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "WINDOWS_MSI_NAME=PPim-$appVersion-windows-x64.msi" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Reset wxWidgets CMake Cache
         shell: pwsh
@@ -74,7 +75,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          cargo build --release --features gui --bin codexhub
+          cargo build --release --features gui --bin ppim
 
       - name: Sign Binaries
         if: env.HAS_WINDOWS_CODESIGN == 'true'
@@ -96,7 +97,7 @@ jobs:
           }
 
           $files = @(
-            "target\release\codexhub.exe"
+            "target\release\ppim.exe"
           )
           foreach ($file in $files) {
             & $signtool.FullName sign `
@@ -114,23 +115,25 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $distRoot = "target\dist"
-          $zipDist = Join-Path $distRoot "CodexHub Windows x64"
+          $zipDist = Join-Path $distRoot "PPim Windows x64"
           $msiSource = "target\msi-source"
           Remove-Item -Recurse -Force $distRoot -ErrorAction SilentlyContinue
           Remove-Item -Recurse -Force $msiSource -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force $zipDist | Out-Null
           New-Item -ItemType Directory -Force $msiSource | Out-Null
 
-          Copy-Item "target\release\codexhub.exe" (Join-Path $zipDist "CodexHub.exe")
+          Copy-Item "target\release\ppim.exe" (Join-Path $zipDist "PPim.exe")
           Copy-Item "README.md" $zipDist
           Copy-Item "README.en.md" $zipDist
+          Copy-Item "LICENSE", "NOTICE" $zipDist
           if (Test-Path "config.example.toml") {
             Copy-Item "config.example.toml" $zipDist
           }
 
-          Copy-Item "target\release\codexhub.exe" (Join-Path $msiSource "CodexHub.exe")
+          Copy-Item "target\release\ppim.exe" (Join-Path $msiSource "PPim.exe")
           Copy-Item "README.md" $msiSource
           Copy-Item "README.en.md" $msiSource
+          Copy-Item "LICENSE", "NOTICE" $msiSource
           Copy-Item "config.example.toml" $msiSource
           Copy-Item "packaging\icons\AppIcon.ico" $msiSource
 
@@ -159,7 +162,7 @@ jobs:
           }
           $sourceDir = (Resolve-Path "target\msi-source").Path
           $msiPath = Join-Path "target\dist" $env:WINDOWS_MSI_NAME
-          & $wix build "packaging\windows\CodexHub.wxs" `
+          & $wix build "packaging\windows\PPim.wxs" `
             -acceptEula wix7 `
             -arch x64 `
             -d "ProductVersion=$env:PRODUCT_VERSION" `
@@ -246,11 +249,11 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
             <channel>
-              <title>CodexHub Windows Updates</title>
+              <title>PPim Windows Updates</title>
               <link>$xmlReleaseUrl</link>
-              <description>CodexHub Windows update feed</description>
+              <description>PPim Windows update feed</description>
               <item>
-                <title>CodexHub $xmlShortVersion</title>
+                <title>PPim $xmlShortVersion</title>
                 <link>$xmlReleaseUrl</link>
                 <pubDate>$pubDate</pubDate>
                 <sparkle:releaseNotesLink>$xmlReleaseUrl</sparkle:releaseNotesLink>
@@ -269,10 +272,10 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CodexHub-Windows
+          name: PPim-Windows
           path: |
-            target/dist/CodexHub-*-windows-x64.zip
-            target/dist/CodexHub-*-windows-x64.msi
+            target/dist/PPim-*-windows-x64.zip
+            target/dist/PPim-*-windows-x64.msi
             target/dist/latest-windows.json
             target/dist/appcast-windows.xml
 
@@ -287,7 +290,7 @@ jobs:
           # platform-specific update manifest is available.
           make_latest: false
           files: |
-            target/dist/CodexHub-*-windows-x64.zip
-            target/dist/CodexHub-*-windows-x64.msi
+            target/dist/PPim-*-windows-x64.zip
+            target/dist/PPim-*-windows-x64.msi
             target/dist/latest-windows.json
             target/dist/appcast-windows.xml

@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use super::options::{AnthropicProviderOptions, AnthropicProviderProfile};
 use super::request::{build_anthropic_request, build_anthropic_request_with_scope};
 use super::response::convert_anthropic_response;
@@ -3411,7 +3412,7 @@ async fn anthropic_stream_records_ttft_end_to_end() {
     // production, unlike unit tests that feed already-converted events directly
     // to the log stream.
     let db_path = std::env::temp_dir().join(format!(
-        "codexhub-anthropic-ttft-{}.sqlite",
+        "ppim-anthropic-ttft-{}.sqlite",
         uuid::Uuid::new_v4()
     ));
     let store = RequestLogStore::new(db_path.clone());
@@ -3486,7 +3487,7 @@ async fn anthropic_real_fixture_records_ttft_bytewise() {
     // log-stream pipeline the gateway uses in production.
     let raw = include_bytes!("testdata/real_anthropic_ttft.sse");
     let db_path = std::env::temp_dir().join(format!(
-        "codexhub-anthropic-fixture-ttft-{}.sqlite",
+        "ppim-anthropic-fixture-ttft-{}.sqlite",
         uuid::Uuid::new_v4()
     ));
     let store = RequestLogStore::new(db_path.clone());

@@ -1,4 +1,5 @@
-﻿use std::{
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
+use std::{
     collections::{HashMap, HashSet, VecDeque},
     path::PathBuf,
     sync::Arc,
@@ -220,7 +221,7 @@ impl RemoteControlState {
                 pending_source_hints_by_installation: HashMap::new(),
                 connected: false,
                 initialized: false,
-                client_id: "codexhub-feishu".to_string(),
+                client_id: "ppim-feishu".to_string(),
                 stream_id: String::new(),
                 server_id: None,
                 environment_id: None,
@@ -373,19 +374,19 @@ impl AppState {
         ));
         match level {
             "error" => tracing::error!(
-                target: "codexhub::event",
+                target: "ppim::event",
                 event_kind = kind,
                 message = %message,
                 "app event"
             ),
             "warn" => tracing::warn!(
-                target: "codexhub::event",
+                target: "ppim::event",
                 event_kind = kind,
                 message = %message,
                 "app event"
             ),
             _ => tracing::info!(
-                target: "codexhub::event",
+                target: "ppim::event",
                 event_kind = kind,
                 message = %message,
                 "app event"

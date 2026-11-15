@@ -1,0 +1,18 @@
+PPim
+https://github.com/xiaokelongxia/PPim
+
+Derived from CodexHub: https://github.com/happy-loki/codexhub
+Upstream base: 9154e9cd4283f7b4f2142cee5f089c1f2b5e72fe (0.4.30)
+Copyright 2026 CodexHub contributors
+Copyright 2026 xiaokelongxia (PPim modifications)
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Changes made on 2026-11-16: rename the product, executable, application
+identities, documentation, packaging and project/update URLs for PPim;
+add PPToken (https://pptoken.cc) information and links to the application
+and documentation. Existing functionality and visual design are retained.
+Persisted protocol markers and hash namespaces remain compatible with
+upstream. Original licensing, third-party notices and Git history are retained.
+The existing macOS release test assertion is aligned with the upstream
+workflow's RELEASE_TAG expression; release behavior is unchanged.

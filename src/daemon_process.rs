@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     fs::{File, OpenOptions},
     io::Write,
@@ -11,8 +12,8 @@ use uuid::Uuid;
 
 use crate::types::now_ms;
 
-pub const DAEMON_INSTANCE_ENV: &str = "CODEXHUB_DAEMON_INSTANCE_ID";
-pub const DAEMON_SERVICE_NAME: &str = "codexhub";
+pub const DAEMON_INSTANCE_ENV: &str = "PPIM_DAEMON_INSTANCE_ID";
+pub const DAEMON_SERVICE_NAME: &str = "ppim";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -38,7 +39,7 @@ impl DaemonIdentity {
         }
     }
 
-    pub fn is_codexhub(&self) -> bool {
+    pub fn is_ppim(&self) -> bool {
         self.service == DAEMON_SERVICE_NAME && self.pid > 0 && !self.instance_id.trim().is_empty()
     }
 }
@@ -84,7 +85,7 @@ impl DaemonInstanceLock {
                 })
                 .unwrap_or_else(|| "owner=unknown".to_string());
             return Err(anyhow!(
-                "another CodexHub daemon holds `{}` ({owner}): {err}",
+                "another PPim daemon holds `{}` ({owner}): {err}",
                 path.display()
             ));
         }
@@ -131,7 +132,7 @@ pub fn daemon_lock_path(config_path: &Path) -> PathBuf {
         .filter(|path| !path.as_os_str().is_empty())
         .map(Path::to_path_buf)
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("codexhub-daemon.lock")
+        .join("ppim-daemon.lock")
 }
 
 pub fn daemon_metadata_path(config_path: &Path) -> PathBuf {
@@ -140,7 +141,7 @@ pub fn daemon_metadata_path(config_path: &Path) -> PathBuf {
         .filter(|path| !path.as_os_str().is_empty())
         .map(Path::to_path_buf)
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("codexhub-daemon.json")
+        .join("ppim-daemon.json")
 }
 
 pub fn read_daemon_metadata(config_path: &Path) -> Option<DaemonMetadata> {
@@ -175,25 +176,25 @@ mod tests {
         let config = PathBuf::from("root").join("config.toml");
         assert_eq!(
             daemon_lock_path(&config),
-            PathBuf::from("root").join("codexhub-daemon.lock")
+            PathBuf::from("root").join("ppim-daemon.lock")
         );
         assert_eq!(
             daemon_metadata_path(&config),
-            PathBuf::from("root").join("codexhub-daemon.json")
+            PathBuf::from("root").join("ppim-daemon.json")
         );
     }
 
     #[test]
-    fn daemon_identity_requires_codexhub_service_and_instance() {
+    fn daemon_identity_requires_ppim_service_and_instance() {
         let mut identity = DaemonIdentity::new();
-        assert!(identity.is_codexhub());
+        assert!(identity.is_ppim());
         identity.service = "other".to_string();
-        assert!(!identity.is_codexhub());
+        assert!(!identity.is_ppim());
     }
 
     #[test]
     fn daemon_metadata_is_readable_while_lock_is_held() {
-        let root = std::env::temp_dir().join(format!("codexhub-lock-test-{}", Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("ppim-lock-test-{}", Uuid::new_v4()));
         let config_path = root.join("config.toml");
         std::fs::create_dir_all(&root).expect("create temp directory");
         let identity = DaemonIdentity::new();

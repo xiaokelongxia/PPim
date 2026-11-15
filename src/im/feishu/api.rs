@@ -1,4 +1,5 @@
-﻿use std::time::{Duration, Instant};
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
+use std::time::{Duration, Instant};
 use std::{fs, path::Path};
 
 use anyhow::{Result, anyhow};
@@ -963,7 +964,7 @@ fn log_feishu_api_response(
 
     if status.is_success() && code == 0 {
         info!(
-            target: "codexhub::feishu",
+            target: "ppim::feishu",
             event = "feishu_api_ok",
             operation,
             http_status = status.as_u16(),
@@ -975,7 +976,7 @@ fn log_feishu_api_response(
         );
     } else {
         warn!(
-            target: "codexhub::feishu",
+            target: "ppim::feishu",
             event = "feishu_api_failed",
             operation,
             http_status = status.as_u16(),

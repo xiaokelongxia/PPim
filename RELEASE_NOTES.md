@@ -1,4 +1,5 @@
-CodexHub v0.4.30
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+PPim v0.4.30
 
 本次更新修复 Windows 增强启动的进程误判和 ChatGPT 登录回调问题，新增 GPT-6.1-Sol，并完善自动更新诊断。
 

@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{path::PathBuf, time::Duration};
 
 use anyhow::{Context, Result};
@@ -3489,10 +3490,7 @@ mod tests {
 
     fn test_state() -> SharedState {
         AppState::new(
-            std::env::temp_dir().join(format!(
-                "codexhub-wecom-stream-{}.toml",
-                uuid::Uuid::new_v4()
-            )),
+            std::env::temp_dir().join(format!("ppim-wecom-stream-{}.toml", uuid::Uuid::new_v4())),
             AppConfig::default(),
             None,
             None,

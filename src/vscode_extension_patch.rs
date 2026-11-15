@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     env, fs, io,
     path::{Path, PathBuf},
@@ -13,8 +14,8 @@ const APP_SERVER_SUBCOMMAND: &str = "app-server";
 const ANALYTICS_FLAG: &str = "--analytics-default-enabled";
 const REMOTE_CONTROL_FLAG: &str = "--remote-control";
 const APP_SERVER_LAUNCH_SCAN_BYTES: usize = 2048;
-const BACKUP_SUFFIX: &str = ".bak-codexhub";
-const STATE_SUFFIX: &str = ".codexhub-state.json";
+const BACKUP_SUFFIX: &str = ".bak-ppim";
+const STATE_SUFFIX: &str = ".ppim-state.json";
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -213,7 +214,7 @@ pub fn restore_remote_control() -> Result<VsCodeExtensionPatchReport> {
             extension_js: Some(extension_js),
             backup_path: Some(backup_path),
             action: "no_backup".to_string(),
-            message: "没有找到 CodexHub 创建的插件备份，未还原。".to_string(),
+            message: "没有找到 PPim 创建的插件备份，未还原。".to_string(),
         });
     }
 
@@ -240,7 +241,7 @@ pub fn restore_remote_control() -> Result<VsCodeExtensionPatchReport> {
             extension_js: Some(extension_js),
             backup_path: Some(backup_path),
             action: "skipped_unmanaged".to_string(),
-            message: "当前插件文件不像 CodexHub 写入的版本，未自动还原。".to_string(),
+            message: "当前插件文件不像 PPim 写入的版本，未自动还原。".to_string(),
         });
     }
 

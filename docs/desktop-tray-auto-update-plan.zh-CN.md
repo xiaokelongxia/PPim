@@ -1,14 +1,15 @@
-# CodexHub 桌面托盘与自动更新计划
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+# PPim 桌面托盘与自动更新计划
 
 更新时间：2026-06-28
 
-本文记录 CodexHub 桌面端的系统托盘、Windows MSI 打包、Windows/macOS 自动更新方案和实施计划。目标是先落地成熟、可维护的安装与更新链路，避免自研下载、替换、提权和重启逻辑。
+本文记录 PPim 桌面端的系统托盘、Windows MSI 打包、Windows/macOS 自动更新方案和实施计划。目标是先落地成熟、可维护的安装与更新链路，避免自研下载、替换、提权和重启逻辑。
 
 ## 0. 当前落地状态
 
 | 模块 | 状态 | 说明 |
 | --- | --- | --- |
-| 托盘 / 菜单栏状态项 | 已实现第一版 | GUI 启动创建托盘图标；关闭窗口默认隐藏；菜单“退出 CodexHub”才停止本地 backend。 |
+| 托盘 / 菜单栏状态项 | 已实现第一版 | GUI 启动创建托盘图标；关闭窗口默认隐藏；菜单“退出 PPim”才停止本地 backend。 |
 | Windows MSI | 已接入 CI 骨架 | 新增 WiX 配置，Windows release workflow 产出 MSI、便携 zip、`latest-windows.json`、`appcast-windows.xml`。 |
 | Windows 快捷方式 | 已实现 | MSI 默认创建开始菜单快捷方式和桌面快捷方式。 |
 | GUI 单实例 | 已实现 | GUI 启动时使用单实例检查，已有实例运行时第二个 GUI 进程直接退出，避免多托盘和多 backend。 |
@@ -32,14 +33,14 @@
 - 不安装开机启动项，除非后续 GUI 增加用户显式开关。
 - 不默认静默更新 Windows。未签名 MSI 会触发未知发布者提示，静默更新体验不可控。
 - 不自研完整自动更新器。下载校验、替换、重启、权限处理优先交给成熟更新框架。
-- 不改变 CodexHub 的核心边界：Codex App / VS Code 插件 / Codex CLI 仍由用户正常启动，CodexHub 不包装或替换 Codex。
+- 不改变 PPim 的核心边界：Codex App / VS Code 插件 / Codex CLI 仍由用户正常启动，PPim 不包装或替换 Codex。
 
 ## 3. 当前基础
 
 仓库已有 Windows 图标和 manifest：
 
-- `packaging/windows/codexhub.rc`
-- `packaging/windows/codexhub.exe.manifest`
+- `packaging/windows/ppim.rc`
+- `packaging/windows/ppim.exe.manifest`
 - `packaging/icons/AppIcon.ico`
 - `build.rs` 已将 Windows 图标和 manifest 嵌入 exe
 
@@ -73,8 +74,8 @@ Windows workflow 已改为构建 zip、MSI、`latest-windows.json` 和 `appcast-
 产物命名建议：
 
 ```text
-CodexHub-<version>-windows-x64.msi
-CodexHub-<version>-windows-x64.zip
+PPim-<version>-windows-x64.msi
+PPim-<version>-windows-x64.zip
 ```
 
 ### 4.2 Windows 自动更新
@@ -85,7 +86,7 @@ CodexHub-<version>-windows-x64.zip
 
 1. App 检查更新。
 2. 第一阶段 fallback 弹窗展示更新信息。
-3. 用户确认后，CodexHub 下载 MSI 并校验 SHA256。
+3. 用户确认后，PPim 下载 MSI 并校验 SHA256。
 4. 校验通过后拉起 MSI 安装器。
 5. Windows 显示 UAC 或未知发布者提示，由用户确认。
 
@@ -100,8 +101,8 @@ CodexHub-<version>-windows-x64.zip
 
 后续有 Windows 代码签名证书后：
 
-- 签名 `CodexHub.exe`。
-- 签名 `CodexHub-*.msi`。
+- 签名 `PPim.exe`。
+- 签名 `PPim-*.msi`。
 - 继续沿用 WinSparkle + MSI。
 - 可评估是否启用更少打扰的安装参数，但仍应保留用户确认。
 
@@ -118,8 +119,8 @@ CodexHub-<version>-windows-x64.zip
 推荐产物：
 
 ```text
-CodexHub-<version>-macos-universal.dmg
-CodexHub-<version>-macos-universal.app.zip
+PPim-<version>-macos-universal.dmg
+PPim-<version>-macos-universal.app.zip
 appcast-macos.xml
 ```
 
@@ -144,7 +145,7 @@ latest.json
 
 - `appcast-windows.xml` 给 WinSparkle 使用。
 - `appcast-macos.xml` 给 Sparkle 使用。
-- `latest-<platform>.json` 给 CodexHub 自有 fallback 更新检查使用。
+- `latest-<platform>.json` 给 PPim 自有 fallback 更新检查使用。
 - `latest.json` 只作为旧版本 fallback 或诊断入口。
 
 如果后续要恢复统一 `latest.json`，应由单独的发布汇总 job 生成，内容包含各平台资产，不能由 Windows/macOS workflow 各自写同名文件。
@@ -154,17 +155,17 @@ latest.json
 ```json
 {
   "version": "v0.3.5",
-  "releaseUrl": "https://github.com/happy-loki/codexhub/releases/tag/v0.3.5",
+  "releaseUrl": "https://github.com/xiaokelongxia/PPim/releases/tag/v0.3.5",
   "notes": "...",
   "assets": {
     "windows-x86_64": {
       "type": "msi",
-      "url": "https://github.com/happy-loki/codexhub/releases/download/v0.3.5/CodexHub-v0.3.5-windows-x64.msi",
+      "url": "https://github.com/xiaokelongxia/PPim/releases/download/v0.3.5/PPim-v0.3.5-windows-x64.msi",
       "sha256": "..."
     },
     "macos-universal": {
       "type": "sparkle-zip",
-      "url": "https://github.com/happy-loki/codexhub/releases/download/v0.3.5/CodexHub-v0.3.5-macos-universal.app.zip",
+      "url": "https://github.com/xiaokelongxia/PPim/releases/download/v0.3.5/PPim-v0.3.5-macos-universal.app.zip",
       "sha256": "...",
       "sparkleSignature": "..."
     }
@@ -189,9 +190,9 @@ Windows 称为系统托盘，macOS 称为菜单栏状态项。用户感知上保
 第一阶段已实现菜单项：
 
 ```text
-打开 CodexHub
+打开 PPim
 检查更新
-退出 CodexHub
+退出 PPim
 ```
 
 后续可增加：
@@ -227,7 +228,7 @@ Windows 称为系统托盘，macOS 称为菜单栏状态项。用户感知上保
 `.github/workflows/release-windows.yml` 已增加：
 
 1. 安装 WiX Toolset。
-2. 构建 `codexhub.exe`。
+2. 构建 `ppim.exe`。
 3. 如果存在 Windows 签名 secret，则签名 exe。
 4. 生成 MSI。
 5. 如果存在 Windows 签名 secret，则签名 MSI。
@@ -238,7 +239,7 @@ Windows 称为系统托盘，macOS 称为菜单栏状态项。用户感知上保
 新增文件：
 
 ```text
-packaging/windows/CodexHub.wxs
+packaging/windows/PPim.wxs
 ```
 
 当前先把 appcast 写在 workflow 中，后续如果模板复杂化再拆到脚本：

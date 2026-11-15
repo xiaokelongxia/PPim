@@ -1,8 +1,9 @@
+# Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 [Desktop Entry]
 Type=Application
-Name=CodexHub
+Name=PPim
 Comment=Remote-control Codex from Feishu, WeChat, and Telegram
-Exec=codexhub
-Icon=codexhub
+Exec=ppim
+Icon=ppim
 Terminal=false
 Categories=Development;Utility;

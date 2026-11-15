@@ -1,3 +1,4 @@
+# Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 [CmdletBinding()]
 param(
     [ValidateRange(1024, 65535)]
@@ -42,7 +43,7 @@ class ApplicationActivationManager
 {
 }
 
-public static class CodexHubMsixLauncher
+public static class PPimMsixLauncher
 {
     public static uint Launch(string appId, string arguments)
     {
@@ -55,13 +56,13 @@ public static class CodexHubMsixLauncher
 }
 '@
 
-if (-not ('CodexHubMsixLauncher' -as [type])) {
+if (-not ('PPimMsixLauncher' -as [type])) {
     Add-Type -TypeDefinition $source
 }
 
 $appUserModelId = "$($package.PackageFamilyName)!App"
 $arguments = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$Port"
-$processId = [CodexHubMsixLauncher]::Launch($appUserModelId, $arguments)
+$processId = [PPimMsixLauncher]::Launch($appUserModelId, $arguments)
 
 $deadline = (Get-Date).AddSeconds(30)
 do {

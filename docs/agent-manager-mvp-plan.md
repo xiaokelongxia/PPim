@@ -1,10 +1,11 @@
-# CodexHub Agent Manager 实施计划
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+# PPim Agent Manager 实施计划
 
 ## 项目概述
 
 ### 目标
 
-为 CodexHub 用户提供可视化的 Codex Agent（角色）管理能力，让个人用户无需手写 TOML 就能创建、编辑、管理自定义 agent role，并在此基础上逐步加入 agent 之间协作的可视化。
+为 PPim 用户提供可视化的 Codex Agent（角色）管理能力，让个人用户无需手写 TOML 就能创建、编辑、管理自定义 agent role，并在此基础上逐步加入 agent 之间协作的可视化。
 
 ### 优先级原则
 
@@ -85,7 +86,7 @@ developer_instructions = """
 
 ## 阶段一：Agent 集成与管理（先做）
 
-这是本计划的重心。目标是让用户在 CodexHub GUI 里完整管理自己的 agent role。
+这是本计划的重心。目标是让用户在 PPim GUI 里完整管理自己的 agent role。
 
 ### 功能 1：Agent 列表
 
@@ -325,7 +326,7 @@ writer 序列化 + 本地校验
 
 ### 事件驱动：已验证可用
 
-wxdragon 提供完整的事件系统（`vendor/wxdragon/rust/wxdragon/src/event/`），且 CodexHub **已经在用事件驱动架构**，不是纯轮询。核心模式见 `src/gui.rs`：
+wxdragon 提供完整的事件系统（`vendor/wxdragon/rust/wxdragon/src/event/`），且 PPim **已经在用事件驱动架构**，不是纯轮询。核心模式见 `src/gui.rs`：
 
 ```rust
 // 后台线程发消息 + 唤醒 GUI

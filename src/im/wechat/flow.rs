@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use anyhow::{Context, Result};
 use tracing::info;
 
@@ -1038,11 +1039,11 @@ async fn handle_thread_route_choice_text_reply(
     }
 
     match command {
-        "/1" | "/codexhub-new" => {
+        "/1" | "/ppim-new" => {
             send_thread_create_settings(state, adapter, message, Some(request)).await?;
             Ok(true)
         }
-        "/2" | "/codexhub-history" => {
+        "/2" | "/ppim-history" => {
             send_thread_routing_list(state, adapter, message, Some(request), None, 1).await?;
             Ok(true)
         }
@@ -1537,11 +1538,11 @@ async fn handle_thread_list_text_reply(
         return Ok(false);
     }
     match command {
-        "/back" | "/codexhub-back" => {
+        "/back" | "/ppim-back" => {
             send_thread_routing_choice(state, adapter, message, Some(request)).await?;
             return Ok(true);
         }
-        "/next" | "/codexhub-next" => {
+        "/next" | "/ppim-next" => {
             if request.history_has_next {
                 let next_page = request.page + 1;
                 let cursor = request
@@ -1570,7 +1571,7 @@ async fn handle_thread_list_text_reply(
             }
             return Ok(true);
         }
-        "/prev" | "/codexhub-prev" => {
+        "/prev" | "/ppim-prev" => {
             if request.page > 1 {
                 let previous_page = request.page - 1;
                 let cursor = request
@@ -1602,7 +1603,7 @@ async fn handle_thread_list_text_reply(
         _ => {}
     }
     let Some(index) = command
-        .strip_prefix("/codexhub-thread-")
+        .strip_prefix("/ppim-thread-")
         .or_else(|| command.strip_prefix('/'))
         .and_then(|value| value.parse::<usize>().ok())
     else {
@@ -1875,16 +1876,16 @@ fn menu_command(text: &str) -> Option<String> {
 fn wecom_card_command(text: &str) -> Option<String> {
     let text = text.trim();
     match text {
-        "创建新会话" | "Create new session" => Some("/codexhub-new".to_string()),
-        "恢复历史会话" | "Restore history session" => Some("/codexhub-history".to_string()),
-        "下一页" | "Next" => Some("/codexhub-next".to_string()),
-        "返回" | "Back" => Some("/codexhub-back".to_string()),
+        "创建新会话" | "Create new session" => Some("/ppim-new".to_string()),
+        "恢复历史会话" | "Restore history session" => Some("/ppim-history".to_string()),
+        "下一页" | "Next" => Some("/ppim-next".to_string()),
+        "返回" | "Back" => Some("/ppim-back".to_string()),
         _ => text
             .strip_prefix("选择会话 ")
             .or_else(|| text.strip_prefix("Select session "))
             .and_then(|value| value.parse::<usize>().ok())
             .filter(|value| *value > 0)
-            .map(|value| format!("/codexhub-thread-{value}")),
+            .map(|value| format!("/ppim-thread-{value}")),
     }
 }
 
@@ -1929,11 +1930,11 @@ mod tests {
     fn wecom_card_command_hides_internal_slash_commands() {
         assert_eq!(
             wecom_card_command("恢复历史会话"),
-            Some("/codexhub-history".to_string())
+            Some("/ppim-history".to_string())
         );
         assert_eq!(
             wecom_card_command("选择会话 2"),
-            Some("/codexhub-thread-2".to_string())
+            Some("/ppim-thread-2".to_string())
         );
     }
 }

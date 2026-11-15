@@ -1,13 +1,14 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # wxDragon 同步与资源占用优化执行计划
 
 本文档用于指导两件事的落地顺序:
 
 1. 先同步 `wxDragon` 最新代码。
-2. 再基于证据解决 CodexHub GUI 的 CPU 与内存占用问题。
+2. 再基于证据解决 PPim GUI 的 CPU 与内存占用问题。
 
 ## 背景
 
-当前 CodexHub GUI 使用 `wxdragon`，`Cargo.toml` 中声明版本为 `0.9.16`，但实际构建通过 `[patch.crates-io]` 指向仓库内的 `vendor/wxdragon`:
+当前 PPim GUI 使用 `wxdragon`，`Cargo.toml` 中声明版本为 `0.9.16`，但实际构建通过 `[patch.crates-io]` 指向仓库内的 `vendor/wxdragon`:
 
 ```toml
 [patch.crates-io]
@@ -47,7 +48,7 @@ git diff --check
 
 ### 目标
 
-将 CodexHub vendor 内的 wxDragon 更新到当前上游最新代码，并确认 GUI 仍可构建、运行、基础交互正常。
+将 PPim vendor 内的 wxDragon 更新到当前上游最新代码，并确认 GUI 仍可构建、运行、基础交互正常。
 
 ### 重点关注的 wxDragon 更新
 
@@ -56,7 +57,7 @@ git diff --check
 - `wxWakeUpIdle` 包装: 支持后台线程完成后唤醒 UI idle 事件。
 - DataView `select` / `unselect` / `ensure_visible`: 有利于表格刷新后恢复选择和定位。
 - VirtualList text callback: 后续可用于减少大型列表的数据复制。
-- WebView custom URI handler: 当前不是 CodexHub 资源占用问题的关键路径。
+- WebView custom URI handler: 当前不是 PPim 资源占用问题的关键路径。
 
 构建与平台:
 
@@ -105,7 +106,7 @@ vendor/wxdragon/rust/wxdragon-macros
 
 4. 更新锁文件。
 
-因为 CodexHub 使用 path patch，通常运行:
+因为 PPim 使用 path patch，通常运行:
 
 ```powershell
 cargo update -p wxdragon -p wxdragon-sys -p wxdragon-macros
@@ -121,7 +122,7 @@ cargo test
 cargo build --release --features gui
 ```
 
-如 release exe 正在运行导致 Windows 文件锁冲突，先关闭当前 CodexHub GUI/daemon，或只跑 debug 编译确认 API，再由用户手动 build release。
+如 release exe 正在运行导致 Windows 文件锁冲突，先关闭当前 PPim GUI/daemon，或只跑 debug 编译确认 API，再由用户手动 build release。
 
 6. GUI 冒烟验证。
 
@@ -163,21 +164,21 @@ chore: sync wxDragon vendor
 
 采集指标:
 
-- `codexhub.exe` GUI 和 daemon 的 CPU 增量。
+- `ppim.exe` GUI 和 daemon 的 CPU 增量。
 - Working Set。
 - Private Memory。
 - Thread count。
 - Handle count。
-- `codexhub-chain.log` 增长速度。
+- `ppim-chain.log` 增长速度。
 - 最近 1000 行 HTTP path 分布。
 - `/ai-gateway/request-logs` 查询耗时。
 
 示例命令:
 
 ```powershell
-$p1 = @(Get-Process -Name codexhub -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,CPU,WorkingSet64,PrivateMemorySize64,Threads,HandleCount,Path)
+$p1 = @(Get-Process -Name ppim -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,CPU,WorkingSet64,PrivateMemorySize64,Threads,HandleCount,Path)
 Start-Sleep -Seconds 60
-$p2 = @(Get-Process -Name codexhub -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,CPU,WorkingSet64,PrivateMemorySize64,Threads,HandleCount,Path)
+$p2 = @(Get-Process -Name ppim -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,CPU,WorkingSet64,PrivateMemorySize64,Threads,HandleCount,Path)
 foreach ($p in $p2) {
   $old = $p1 | Where-Object { $_.Id -eq $p.Id } | Select-Object -First 1
   $delta = if ($old) { $p.CPU - $old.CPU } else { 0 }
@@ -198,7 +199,7 @@ foreach ($p in $p2) {
 HTTP path 分布:
 
 ```powershell
-$log = 'D:\rust_demo\codex-remote\target\release\logs\codexhub-chain.log'
+$log = 'D:\rust_demo\codex-remote\target\release\logs\ppim-chain.log'
 $lines = Get-Content -Path $log -Tail 1000
 $paths = $lines | ForEach-Object { if ($_ -match 'path=([^ ]+)') { $matches[1] } }
 $paths | Group-Object | Sort-Object Count -Descending | Select-Object -First 20 Count,Name
@@ -288,9 +289,9 @@ release 默认 `logging.diagnostic=false`，但用户开启 diagnostic 时，高
 
 空闲 5 分钟:
 
-- GUI + daemon `codexhub.exe` CPU 接近 0。
+- GUI + daemon `ppim.exe` CPU 接近 0。
 - 单进程长期低于 1% 单核。
-- `codexhub-chain.log` 不再持续刷 GUI 状态接口。
+- `ppim-chain.log` 不再持续刷 GUI 状态接口。
 - Working Set 和 Private Memory 稳定，无持续线性增长。
 
 请求日志 tab 打开:

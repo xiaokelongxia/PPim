@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
@@ -214,7 +215,7 @@ pub struct ProviderConfig {
     pub models_url: Option<String>,
     /// API key。
     pub api_key: String,
-    /// Reference to credentials stored separately by CodexHub.
+    /// Reference to credentials stored separately by PPim.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub chatgpt_auth_id: Option<String>,
     /// 该 provider 支持的 model 列表（精确匹配用）。

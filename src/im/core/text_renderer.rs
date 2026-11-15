@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::path::PathBuf;
 
 use std::collections::HashMap;
@@ -762,8 +763,7 @@ mod tests {
 
     #[test]
     fn agent_message_local_markdown_image_is_rendered_as_text_and_extracted() {
-        let path =
-            std::env::temp_dir().join(format!("codexhub-md-image-{}.png", std::process::id()));
+        let path = std::env::temp_dir().join(format!("ppim-md-image-{}.png", std::process::id()));
         std::fs::write(&path, b"png").expect("write temp image");
         let text = format!("看图：![preview]({})", path.display());
 
@@ -780,10 +780,8 @@ mod tests {
 
     #[test]
     fn markdown_image_target_can_be_replaced_with_uploaded_key() {
-        let path = std::env::temp_dir().join(format!(
-            "codexhub-md-image-replace-{}.png",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("ppim-md-image-replace-{}.png", std::process::id()));
         std::fs::write(&path, b"png").expect("write temp image");
         let target = path.display().to_string();
         let text = format!("看图：![preview]({target})");
@@ -871,7 +869,7 @@ mod tests {
             "status": "completed",
             "changes": [{
                 "kind": "change",
-                "path": "/Users/miaopasi/codexhub/src/im/telegram/collab_progress.rs",
+                "path": "/Users/miaopasi/ppim/src/im/telegram/collab_progress.rs",
                 "diff": "--- a/src/im/telegram/collab_progress.rs\n+++ b/src/im/telegram/collab_progress.rs\n@@ -1,2 +1,3 @@\n-old\n+new\n+another\n context"
             }]
         });

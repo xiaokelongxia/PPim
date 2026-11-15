@@ -1,4 +1,5 @@
-# CodexHub 待办事项
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+# PPim 待办事项
 
 ## 按模型家族选择压缩方式
 
@@ -30,7 +31,7 @@
 ### 问题现象
 
 - 请求日志 `9753` 使用 Anthropic Messages、Opus-4.8 和 `ai.llmx.cloud`。
-- CodexHub 正确把 Codex 工具输出图片转换为 Claude Code/Anthropic 原生结构：
+- PPim 正确把 Codex 工具输出图片转换为 Claude Code/Anthropic 原生结构：
   `tool_result.content[].image.source.data`。
 - 图片为 1600 x 1600 PNG，base64 长度为 5,261,816 字符。
 - 上游返回未缓存输入 1,315,798 token，几乎等于 base64 长度除以 4，说明兼容网关把嵌套图片按文本计算或处理。

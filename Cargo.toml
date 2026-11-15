@@ -1,8 +1,12 @@
+# Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 [package]
-name = "codexhub"
+name = "ppim"
 version = "0.4.30"
 edition = "2024"
 license = "Apache-2.0"
+description = "PPim: local Codex remote control and AI Gateway"
+repository = "https://github.com/xiaokelongxia/PPim"
+homepage = "https://github.com/xiaokelongxia/PPim"
 build = "build.rs"
 autobins = false
 
@@ -60,5 +64,5 @@ wxdragon-sys = { path = "vendor/wxdragon/rust/wxdragon-sys" }
 wxdragon-macros = { path = "vendor/wxdragon/rust/wxdragon-macros" }
 
 [[bin]]
-name = "codexhub"
+name = "ppim"
 path = "src/main.rs"

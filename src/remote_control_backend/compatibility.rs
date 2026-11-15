@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::{
@@ -18,16 +19,16 @@ use crate::{ai_gateway::catalog::configured_models_response_with_etag, app_state
 
 pub(super) async fn accounts_check() -> Json<Value> {
     Json(json!({
-        "account_ordering": ["acct_codexhub_local"],
-        "current_account_id": "acct_codexhub_local",
+        "account_ordering": ["acct_ppim_local"],
+        "current_account_id": "acct_ppim_local",
         "accounts": [{
-            "id": "acct_codexhub_local",
-            "account_id": "acct_codexhub_local",
-            "account_user_id": "user_codexhub_local__acct_codexhub_local",
-            "user_id": "user_codexhub_local",
-            "name": "CodexHub Local",
-            "title": "CodexHub Local",
-            "email": "codexhub-local@example.local",
+            "id": "acct_ppim_local",
+            "account_id": "acct_ppim_local",
+            "account_user_id": "user_ppim_local__acct_ppim_local",
+            "user_id": "user_ppim_local",
+            "name": "PPim Local",
+            "title": "PPim Local",
+            "email": "ppim-local@example.local",
             "plan_type": "pro",
             "structure": "personal",
             "role": "owner",
@@ -108,7 +109,7 @@ fn statsig_bootstrap_payload(now_ms: u64, model_slugs: &[String]) -> Value {
             gate.to_string(),
             json!({
                 "v": true,
-                "r": "codexhub-local",
+                "r": "ppim-local",
                 "s": [],
                 "i": "userID",
             }),
@@ -126,8 +127,8 @@ fn statsig_bootstrap_payload(now_ms: u64, model_slugs: &[String]) -> Value {
         "feature_gates": feature_gates,
         "dynamic_configs": {
             "107580212": {
-                "v": "codexhub_model_list_config",
-                "r": "codexhub-local",
+                "v": "ppim_model_list_config",
+                "r": "ppim-local",
                 "s": [],
                 "i": "userID",
                 "ue": false,
@@ -136,16 +137,16 @@ fn statsig_bootstrap_payload(now_ms: u64, model_slugs: &[String]) -> Value {
         },
         "layer_configs": {
             "2096615506": {
-                "v": "codexhub_primary_runtime_config",
-                "r": "codexhub-local",
+                "v": "ppim_primary_runtime_config",
+                "r": "ppim-local",
                 "s": [],
                 "i": "userID",
                 "ue": false,
                 "p": true
             },
             "72216192": {
-                "v": "codexhub_i18n_layer_config",
-                "r": "codexhub-local",
+                "v": "ppim_i18n_layer_config",
+                "r": "ppim-local",
                 "s": [],
                 "i": "userID",
                 "ue": false,
@@ -154,9 +155,9 @@ fn statsig_bootstrap_payload(now_ms: u64, model_slugs: &[String]) -> Value {
         },
         "param_stores": {},
         "values": {
-            "codexhub_model_list_config": model_list_config,
-            "codexhub_primary_runtime_config": {},
-            "codexhub_i18n_layer_config": {
+            "ppim_model_list_config": model_list_config,
+            "ppim_primary_runtime_config": {},
+            "ppim_i18n_layer_config": {
                 "enable_i18n": true,
                 "locale_source": "FIRST_AVAILABLE"
             }
@@ -167,10 +168,10 @@ fn statsig_bootstrap_payload(now_ms: u64, model_slugs: &[String]) -> Value {
         "has_updates": true,
         "time": now_ms,
         "user": {
-            "userID": "user_codexhub_local",
-            "email": "codexhub-local@example.local",
+            "userID": "user_ppim_local",
+            "email": "ppim-local@example.local",
             "customIDs": {
-                "account_id": "acct_codexhub_local"
+                "account_id": "acct_ppim_local"
             },
             "custom": {
                 "auth_status": "logged_in",
@@ -184,8 +185,8 @@ fn statsig_bootstrap_payload(now_ms: u64, model_slugs: &[String]) -> Value {
 
 pub(super) async fn onboarding_context() -> Json<Value> {
     Json(json!({
-        "account_id": "acct_codexhub_local",
-        "account_user_id": "user_codexhub_local__acct_codexhub_local",
+        "account_id": "acct_ppim_local",
+        "account_user_id": "user_ppim_local__acct_ppim_local",
         "completed": true,
         "requires_onboarding": false,
         "items": [],
@@ -272,7 +273,7 @@ mod tests {
         assert_eq!(response["has_updates"], true);
         assert_eq!(response["response_format"], "init-v2");
         assert_eq!(response["time"], 1234);
-        assert_eq!(response["user"]["userID"], "user_codexhub_local");
+        assert_eq!(response["user"]["userID"], "user_ppim_local");
         let gates = response["feature_gates"].as_object().unwrap();
         assert_eq!(gates.len(), 5);
         for gate in [
@@ -308,25 +309,25 @@ mod tests {
         }
         assert!(response["dynamic_configs"]["107580212"].is_object());
         assert_eq!(
-            response["values"]["codexhub_model_list_config"]["available_models"],
+            response["values"]["ppim_model_list_config"]["available_models"],
             json!(["gpt-5.6-sol", "grok-4.6", "Opus-4.8"])
         );
         assert_eq!(
-            response["values"]["codexhub_model_list_config"]["default_model"],
+            response["values"]["ppim_model_list_config"]["default_model"],
             "gpt-5.6-sol"
         );
         assert_eq!(
             response["dynamic_configs"]["107580212"]["v"],
-            "codexhub_model_list_config"
+            "ppim_model_list_config"
         );
         assert!(response["layer_configs"]["2096615506"].is_object());
         assert!(response["layer_configs"]["72216192"].is_object());
         assert_eq!(
-            response["values"]["codexhub_i18n_layer_config"]["enable_i18n"],
+            response["values"]["ppim_i18n_layer_config"]["enable_i18n"],
             true
         );
         assert_eq!(
-            response["values"]["codexhub_i18n_layer_config"]["locale_source"],
+            response["values"]["ppim_i18n_layer_config"]["locale_source"],
             "FIRST_AVAILABLE"
         );
         assert!(response.get("statsigPayload").is_none());

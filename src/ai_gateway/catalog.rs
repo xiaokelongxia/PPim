@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::collections::HashSet;
 
 use once_cell::sync::Lazy;
@@ -43,7 +44,7 @@ pub fn visible_catalog_model_options() -> Vec<CatalogModelOption> {
 }
 
 /// The model-list protocol version follows the embedded official GPT catalog,
-/// independently of CodexHub's application version.
+/// independently of PPim's application version.
 pub(crate) fn codex_compatibility_version() -> String {
     catalog_models()
         .iter()
@@ -397,7 +398,7 @@ mod tests {
     }
 
     #[test]
-    fn codexhub_third_party_models_use_372k_context_window() {
+    fn ppim_third_party_models_use_372k_context_window() {
         for slug in [
             "kimi-k3",
             "grok-4.6",

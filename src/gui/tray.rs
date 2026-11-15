@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     cell::RefCell,
     rc::Rc,
@@ -38,7 +39,7 @@ pub(super) fn install(
     let taskbar = TaskBarIcon::builder()
         .with_icon_type(icon_type)
         .with_icon(app_icon_bitmap(32))
-        .with_tooltip("CodexHub")
+        .with_tooltip("PPim")
         .build();
 
     let menu = Rc::new(RefCell::new(

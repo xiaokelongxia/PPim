@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 #[cfg(target_os = "macos")]
 use std::process::Command;
 use std::{
@@ -29,12 +30,12 @@ const DEFAULT_PROVIDER_NAME: &str = "ai-codex";
 const AI_GATEWAY_PROVIDER_NAME: &str = "ai-gateway";
 const OPENAI_PROVIDER_NAME: &str = "OpenAI";
 const OPENAI_ACTOR_AUTHORIZATION_HEADER: &str = "x-openai-actor-authorization";
-const CODEXHUB_ACTOR_AUTHORIZATION_VALUE: &str = "codexhub-local";
+const PPIM_ACTOR_AUTHORIZATION_VALUE: &str = "ppim-local";
 const CODEX_API_BASE_URL_ENV: &str = "CODEX_API_BASE_URL";
 const CODEX_API_ENDPOINT_ENV: &str = "CODEX_API_ENDPOINT";
 const CODEX_APP_SERVER_LOGIN_ISSUER_ENV: &str = "CODEX_APP_SERVER_LOGIN_ISSUER";
 const CODEX_CLI_PATH_ENV: &str = "CODEX_CLI_PATH";
-const REAL_CODEX_CLI_PATH_ENV: &str = "CODEXHUB_REAL_CODEX_CLI_PATH";
+const REAL_CODEX_CLI_PATH_ENV: &str = "PPIM_REAL_CODEX_CLI_PATH";
 const APP_SERVER_PROXY_ENVIRONMENT_BACKUP_VERSION: u32 = 1;
 const APP_SERVER_PROXY_ENVIRONMENT_BACKUP_FILE: &str = "app-server-proxy-environment.json";
 const NO_PROXY_ENV: &str = "NO_PROXY";
@@ -48,15 +49,15 @@ const CODEX_APP_INSTALLATION_ID: &str = "installation_id";
 const CODEX_APP_SERVER_DAEMON_DIR: &str = "app-server-daemon";
 const CODEX_APP_SERVER_DAEMON_SETTINGS: &str = "settings.json";
 const CODEX_APP_REMOTE_CONTROL_FEATURE: &str = "remote_control";
-const CODEX_APP_REMOTE_CONTROL_SERVER_NAME: &str = "CodexHub";
+const CODEX_APP_REMOTE_CONTROL_SERVER_NAME: &str = "PPim";
 const CODEX_MODELS_CACHE_FILE: &str = "models_cache.json";
 const CODEX_CONNECTOR_DIRECTORY_CACHE_DIR: &str = "cache/codex_app_directory";
 const SQLITE_WRITE_BUSY_TIMEOUT: Duration = Duration::from_secs(2);
 const SQLITE_INSPECT_BUSY_TIMEOUT: Duration = Duration::from_millis(150);
-const CODEXHUB_HOME_ENV: &str = "CODEXHUB_HOME";
+const PPIM_HOME_ENV: &str = "PPIM_HOME";
 const OPENAI_BUNDLED_MARKETPLACE_NAME: &str = "openai-bundled";
 const OPENAI_CURATED_MARKETPLACE_NAME: &str = "openai-curated";
-const CODEXHUB_BUNDLED_REMOTE_ID_PREFIX: &str = "plugins~codexhub-bundled-";
+const PPIM_BUNDLED_REMOTE_ID_PREFIX: &str = "plugins~codexhub-bundled-";
 const REMOTE_PLUGIN_INSTALL_METADATA_FILE: &str = ".codex-remote-plugin-install.json";
 const PLUGIN_BLOCKING_FEATURE_FLAGS: &[&str] =
     &["plugins", "computer_use", "browser_use", "in_app_browser"];
@@ -68,7 +69,7 @@ const REQUIRED_OPENAI_BUNDLED_PLUGIN_IDS: &[&str] = &[
 
 const LOCAL_AUTH_MODE: &str = "chatgptAuthTokens";
 const LEGACY_LOCAL_AUTH_MODE: &str = "chatgpt";
-const LEGACY_BAD_LOCAL_AUTH_API_KEY: &str = "codexhub-dummy-key";
+const LEGACY_BAD_LOCAL_AUTH_API_KEY: &str = "ppim-dummy-key";
 
 const MANAGED_BACKUP_VERSION: u32 = 2;
 const LEGACY_MANAGED_BACKUP_VERSION: u32 = 1;
@@ -281,7 +282,7 @@ pub fn configure_codex_app(options: ConfigureCodexAppOptions) -> Result<Configur
     ));
 
     chain_log::write_line("[codex_app_config] event=clear_legacy_bundled_plugin_state_start");
-    let legacy_plugin_cleanup = clear_legacy_codexhub_bundled_plugin_state(&codex_home)?;
+    let legacy_plugin_cleanup = clear_legacy_ppim_bundled_plugin_state(&codex_home)?;
     chain_log::write_line(format!(
         "[codex_app_config] event=clear_legacy_bundled_plugin_state_done removed_identity_files={} removed_catalog_files={}",
         legacy_plugin_cleanup.removed_remote_identity_files,
@@ -448,7 +449,7 @@ pub fn enable_codex_app_remote_control_switch_for_backend(
 ) -> Result<CodexAppRemoteControlSwitchStatus> {
     let codex_home = codex_home.unwrap_or_else(default_codex_home);
     let account_id = read_local_auth_account_id(&codex_home.join("auth.json"))
-        .unwrap_or_else(|| "acct_codexhub_local".to_string());
+        .unwrap_or_else(|| "acct_ppim_local".to_string());
     enable_remote_control_switch_in_home(
         &codex_home,
         Some(RemoteControlPreferenceInput {
@@ -1315,7 +1316,7 @@ fn gui_unsetenv_many(names: &[&str]) -> Result<(), String> {
 #[cfg(target_os = "windows")]
 fn broadcast_windows_environment_change() {
     let started = Instant::now();
-    tracing::info!(target: "codexhub::startup", "broadcasting Windows environment change");
+    tracing::info!(target: "ppim::startup", "broadcasting Windows environment change");
     let message: Vec<u16> = "Environment".encode_utf16().chain(Some(0)).collect();
     let mut result = 0usize;
     unsafe {
@@ -1330,7 +1331,7 @@ fn broadcast_windows_environment_change() {
         );
     }
     tracing::info!(
-        target: "codexhub::startup",
+        target: "ppim::startup",
         elapsed_ms = started.elapsed().as_millis() as u64,
         result,
         "Windows environment change broadcast finished"
@@ -1507,7 +1508,7 @@ fn managed_gateway_config_is_current(
         .is_some_and(|headers| {
             headers.iter().any(|(name, value)| {
                 name.eq_ignore_ascii_case(OPENAI_ACTOR_AUTHORIZATION_HEADER)
-                    && value.as_str() == Some(CODEXHUB_ACTOR_AUTHORIZATION_VALUE)
+                    && value.as_str() == Some(PPIM_ACTOR_AUTHORIZATION_VALUE)
             })
         })
     {
@@ -1529,7 +1530,7 @@ fn managed_gateway_config_is_current(
         .ok()
         .and_then(|raw| serde_json::from_slice::<serde_json::Value>(&raw).ok());
     auth.is_some_and(|auth| {
-        is_codexhub_auth_json(&auth)
+        is_ppim_auth_json(&auth)
             && auth.get("auth_mode").and_then(serde_json::Value::as_str) == Some(LOCAL_AUTH_MODE)
     })
 }
@@ -1546,20 +1547,17 @@ fn inspect_auth_json(path: &Path) -> (bool, Option<String>) {
         Ok(auth) => auth,
         Err(err) => return (false, Some(err.to_string())),
     };
-    if is_codexhub_auth_json(&auth) {
+    if is_ppim_auth_json(&auth) {
         (true, None)
     } else {
-        (
-            false,
-            Some("auth.json is not codexhub local auth".to_string()),
-        )
+        (false, Some("auth.json is not ppim local auth".to_string()))
     }
 }
 
 fn read_local_auth_account_id(path: &Path) -> Option<String> {
     let raw = std::fs::read_to_string(path).ok()?;
     let auth = serde_json::from_str::<serde_json::Value>(&raw).ok()?;
-    if !is_codexhub_auth_json(&auth) {
+    if !is_ppim_auth_json(&auth) {
         return None;
     }
     auth.pointer("/tokens/account_id")
@@ -1719,7 +1717,7 @@ fn write_config_toml(path: &Path, options: &ConfigureCodexAppOptions) -> Result<
             set_provider_http_header(
                 provider,
                 OPENAI_ACTOR_AUTHORIZATION_HEADER,
-                CODEXHUB_ACTOR_AUTHORIZATION_VALUE,
+                PPIM_ACTOR_AUTHORIZATION_VALUE,
             );
         } else if let Some(provider_base_url) = explicit_provider_base_url {
             provider["base_url"] = toml_edit::value(provider_base_url);
@@ -1800,9 +1798,9 @@ fn remove_disabled_plugin_feature_flags(doc: &mut toml_edit::DocumentMut) {
 // The `codex_apps` MCP is a host-owned server Codex auto-registers whenever the
 // `apps` feature is enabled and the session uses a Codex backend. Its transport
 // is a ChatGPT-hosted streamable HTTP endpoint (e.g. `.../backend-api/wham/apps`),
-// which codexhub does not implement, so startup logs an `MCP client for
+// which ppim does not implement, so startup logs an `MCP client for
 // `codex_apps` failed to start` error and the Apps/Connectors that depend on
-// OpenAI's remote services are surfaced but unusable. codexhub runs fully against
+// OpenAI's remote services are surfaced but unusable. ppim runs fully against
 // a local backend, so we turn the feature off to skip the registration entirely.
 fn disable_host_owned_codex_apps(doc: &mut toml_edit::DocumentMut) {
     let features = ensure_config_table(doc, "features");
@@ -1824,10 +1822,7 @@ fn remove_legacy_openai_bundled_marketplace(doc: &mut toml_edit::DocumentMut) {
     }
 }
 
-fn is_codexhub_local_marketplace(
-    marketplace: Option<&toml_edit::Table>,
-    source_marker: &str,
-) -> bool {
+fn is_ppim_local_marketplace(marketplace: Option<&toml_edit::Table>, source_marker: &str) -> bool {
     marketplace.is_some_and(|marketplace| {
         marketplace
             .get("source_type")
@@ -1875,7 +1870,7 @@ fn upsert_enabled_plugins(doc: &mut toml_edit::DocumentMut, plugin_ids: &[&str])
 //
 // The metrics push is what actually hangs: in Codex's `otel_init`, the metrics
 // exporter defaults to `Statsig` and is gated by `analytics.enabled`, while the
-// log/trace exporters already default to `None`. codexhub runs the app fully
+// log/trace exporters already default to `None`. ppim runs the app fully
 // against a local backend, so none of this telemetry is useful here. We turn
 // the analytics gate off and pin every exporter to `none`, but only fill in
 // fields the user has not set so any deliberate override is preserved.
@@ -1959,13 +1954,13 @@ fn openai_curated_marketplace_exists(path: &Path) -> bool {
 // the app actually enumerates. The curated catalog ships ~180 entries, and the
 // large majority depend on OpenAI's remote Apps/Connector backend (`.app.json`)
 // or a hosted HTTP MCP server (`.mcp.json` with a bare `url`/`http`/`sse`
-// transport). None of those work against codexhub's local gateway, so we prune
+// transport). None of those work against ppim's local gateway, so we prune
 // them from the on-disk manifests, leaving only skill-only plugins and plugins
 // whose `.mcp.json` launches a local stdio `command`.
 //
 // This rewrites provisioned state Codex regenerates; the curated checkout has
 // no git remote, and uninstall only drops the config.toml marketplace entry, so
-// pruning here matches how codexhub already treats `.tmp/plugins`.
+// pruning here matches how ppim already treats `.tmp/plugins`.
 fn filter_curated_marketplace_manifests(marketplace_root: &Path) {
     const MANIFEST_RELATIVE_PATHS: &[&str] = &["marketplace.json", "api_marketplace.json"];
     for relative in MANIFEST_RELATIVE_PATHS {
@@ -2112,7 +2107,7 @@ fn normalize_config_toml_order(raw: &str) -> String {
 }
 
 fn uninstall_config_toml(path: &Path, backend_url: &str) -> Result<(bool, bool)> {
-    cleanup_codexhub_config(path, backend_url, true, None, None)
+    cleanup_ppim_config(path, backend_url, true, None, None)
 }
 
 fn managed_provider_names_in_config(
@@ -2139,9 +2134,9 @@ fn managed_provider_names_in_config(
             .map(str::trim)
             .map(|value| backend_urls_equivalent(value, &ai_gateway_base_url))
             .unwrap_or(false);
-        let managed_shape = provider_table_has_codexhub_shape(provider, provider_name)
+        let managed_shape = provider_table_has_ppim_shape(provider, provider_name)
             || include_legacy_shape
-                && provider_table_has_legacy_codexhub_shape(provider, provider_name);
+                && provider_table_has_legacy_ppim_shape(provider, provider_name);
         if local_gateway_provider && managed_shape {
             names.insert(provider_name.to_string());
         }
@@ -2210,9 +2205,9 @@ fn inspect_connection_mode(path: &Path, backend_url: &str) -> LocalConnectionMod
     }
 }
 
-fn provider_table_has_codexhub_shape(provider: &toml_edit::Table, provider_name: &str) -> bool {
+fn provider_table_has_ppim_shape(provider: &toml_edit::Table, provider_name: &str) -> bool {
     provider_name == AI_GATEWAY_PROVIDER_NAME
-        && provider_table_has_codexhub_identity(provider, AI_GATEWAY_PROVIDER_NAME)
+        && provider_table_has_ppim_identity(provider, AI_GATEWAY_PROVIDER_NAME)
         && match provider
             .get("requires_openai_auth")
             .and_then(|item| item.as_bool())
@@ -2225,18 +2220,15 @@ fn provider_table_has_codexhub_shape(provider: &toml_edit::Table, provider_name:
             }
             Some(false) => {
                 provider_http_header_value(provider, OPENAI_ACTOR_AUTHORIZATION_HEADER)
-                    == Some(CODEXHUB_ACTOR_AUTHORIZATION_VALUE)
+                    == Some(PPIM_ACTOR_AUTHORIZATION_VALUE)
             }
             None => false,
         }
 }
 
-fn provider_table_has_legacy_codexhub_shape(
-    provider: &toml_edit::Table,
-    provider_name: &str,
-) -> bool {
+fn provider_table_has_legacy_ppim_shape(provider: &toml_edit::Table, provider_name: &str) -> bool {
     if provider_name == AI_GATEWAY_PROVIDER_NAME
-        && provider_table_has_codexhub_identity(provider, OPENAI_PROVIDER_NAME)
+        && provider_table_has_ppim_identity(provider, OPENAI_PROVIDER_NAME)
     {
         return provider
             .get("requires_openai_auth")
@@ -2244,7 +2236,7 @@ fn provider_table_has_legacy_codexhub_shape(
             == Some(true);
     }
 
-    if !provider_table_has_legacy_codexhub_identity(provider, provider_name) {
+    if !provider_table_has_legacy_ppim_identity(provider, provider_name) {
         return false;
     }
 
@@ -2255,13 +2247,13 @@ fn provider_table_has_legacy_codexhub_shape(
         Some(true) => true,
         Some(false) => {
             provider_http_header_value(provider, OPENAI_ACTOR_AUTHORIZATION_HEADER)
-                == Some(CODEXHUB_ACTOR_AUTHORIZATION_VALUE)
+                == Some(PPIM_ACTOR_AUTHORIZATION_VALUE)
         }
         None => false,
     }
 }
 
-fn provider_table_has_legacy_codexhub_identity(
+fn provider_table_has_legacy_ppim_identity(
     provider: &toml_edit::Table,
     provider_name: &str,
 ) -> bool {
@@ -2273,7 +2265,7 @@ fn provider_table_has_legacy_codexhub_identity(
     name_matches && provider_uses_responses_wire_api(provider)
 }
 
-fn provider_table_has_codexhub_identity(provider: &toml_edit::Table, identity: &str) -> bool {
+fn provider_table_has_ppim_identity(provider: &toml_edit::Table, identity: &str) -> bool {
     let name_matches = provider
         .get("name")
         .and_then(|item| item.as_str())
@@ -2426,7 +2418,7 @@ fn uninstall_auth_json(path: &Path) -> Result<bool> {
         .with_context(|| format!("failed to read {}", path.display()))?;
     let auth = serde_json::from_str::<serde_json::Value>(&raw)
         .with_context(|| format!("failed to parse {}", path.display()))?;
-    if !is_codexhub_auth_json(&auth) {
+    if !is_ppim_auth_json(&auth) {
         return Ok(false);
     }
 
@@ -2666,7 +2658,7 @@ fn derive_local_auth_identity(
     LocalAuthIdentity::from_options(options)
 }
 
-fn is_codexhub_auth_json(auth: &serde_json::Value) -> bool {
+fn is_ppim_auth_json(auth: &serde_json::Value) -> bool {
     let auth_mode = auth.get("auth_mode").and_then(|value| value.as_str());
     let api_key = auth.get("OPENAI_API_KEY").and_then(|value| value.as_str());
     if auth_mode.is_none() && api_key == Some(LEGACY_BAD_LOCAL_AUTH_API_KEY) {
@@ -2686,10 +2678,10 @@ fn is_codexhub_auth_json(auth: &serde_json::Value) -> bool {
             auth.pointer("/tokens/id_token")
                 .and_then(|value| value.as_str())
         })
-        .is_some_and(is_codexhub_local_jwt)
+        .is_some_and(is_ppim_local_jwt)
 }
 
-fn is_codexhub_local_jwt(token: &str) -> bool {
+fn is_ppim_local_jwt(token: &str) -> bool {
     let Some(payload) = decode_jwt_payload_value(token) else {
         return false;
     };
@@ -2788,7 +2780,7 @@ fn uninstall_with_managed_state(
             .then(|| infer_legacy_original_model_provider(config_path, backend_url))
             .flatten()
     });
-    let (removed_chatgpt_base_url, removed_model_provider) = cleanup_codexhub_config(
+    let (removed_chatgpt_base_url, removed_model_provider) = cleanup_ppim_config(
         config_path,
         backend_url,
         manifest.config_existed,
@@ -2799,7 +2791,7 @@ fn uninstall_with_managed_state(
         auth_path,
         &backup.auth_path,
         manifest.auth_existed,
-        Some(is_codexhub_auth_file),
+        Some(is_ppim_auth_file),
     )?;
     chain_log::write_line(format!(
         "[codex_app_config] event=managed_backup_restored path={}",
@@ -2819,7 +2811,7 @@ fn uninstall_with_managed_state(
     ))
 }
 
-fn cleanup_codexhub_config(
+fn cleanup_ppim_config(
     path: &Path,
     backend_url: &str,
     config_existed_before_first_write: bool,
@@ -3010,7 +3002,7 @@ fn remove_created_local_marketplaces(doc: &mut toml_edit::DocumentMut) {
                 .get(name)
                 .and_then(|item| item.as_table())
                 .is_some_and(|marketplace| {
-                    is_codexhub_local_marketplace(Some(marketplace), source_marker)
+                    is_ppim_local_marketplace(Some(marketplace), source_marker)
                 });
             if remove_marketplace {
                 marketplaces.remove(name);
@@ -3078,7 +3070,7 @@ fn read_managed_backup_manifest(path: &Path) -> Result<ManagedCodexAppBackupMani
 }
 
 fn managed_backup_paths(codex_home: &Path) -> ManagedBackupPaths {
-    let dir = codexhub_app_support_dir()
+    let dir = ppim_app_support_dir()
         .join("backups")
         .join("codex-app")
         .join(codex_home_backup_id(codex_home));
@@ -3090,13 +3082,13 @@ fn managed_backup_paths(codex_home: &Path) -> ManagedBackupPaths {
 }
 
 fn managed_proxy_environment_backup_path() -> PathBuf {
-    codexhub_app_support_dir()
+    ppim_app_support_dir()
         .join("backups")
         .join(PROXY_ENVIRONMENT_BACKUP_FILE)
 }
 
 fn managed_app_server_proxy_environment_backup_path() -> PathBuf {
-    codexhub_app_support_dir()
+    ppim_app_support_dir()
         .join("backups")
         .join(APP_SERVER_PROXY_ENVIRONMENT_BACKUP_FILE)
 }
@@ -3110,43 +3102,43 @@ fn codex_home_backup_id(codex_home: &Path) -> String {
     hex::encode(&digest[..16])
 }
 
-fn codexhub_app_support_dir() -> PathBuf {
-    if let Some(base) = std::env::var_os(CODEXHUB_HOME_ENV).map(PathBuf::from) {
+fn ppim_app_support_dir() -> PathBuf {
+    if let Some(base) = std::env::var_os(PPIM_HOME_ENV).map(PathBuf::from) {
         return base;
     }
-    platform_codexhub_app_support_dir()
+    platform_ppim_app_support_dir()
 }
 
 #[cfg(test)]
-fn platform_codexhub_app_support_dir() -> PathBuf {
-    std::env::temp_dir().join("codexhub-managed-backups-tests")
+fn platform_ppim_app_support_dir() -> PathBuf {
+    std::env::temp_dir().join("ppim-managed-backups-tests")
 }
 
 #[cfg(all(target_os = "windows", not(test)))]
-fn platform_codexhub_app_support_dir() -> PathBuf {
+fn platform_ppim_app_support_dir() -> PathBuf {
     std::env::var_os("LOCALAPPDATA")
         .or_else(|| std::env::var_os("APPDATA"))
         .map(PathBuf::from)
         .or_else(|| std::env::current_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("CodexHub")
+        .join("PPim")
 }
 
 #[cfg(all(not(target_os = "windows"), not(test)))]
-fn platform_codexhub_app_support_dir() -> PathBuf {
+fn platform_ppim_app_support_dir() -> PathBuf {
     std::env::var_os("HOME")
         .map(PathBuf::from)
-        .map(|home| home.join("Library/Application Support/CodexHub"))
+        .map(|home| home.join("Library/Application Support/PPim"))
         .or_else(|| std::env::current_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
-fn is_codexhub_auth_file(path: &Path) -> Result<bool> {
+fn is_ppim_auth_file(path: &Path) -> Result<bool> {
     let raw = std::fs::read_to_string(path)
         .with_context(|| format!("failed to read {}", path.display()))?;
     let auth = serde_json::from_str::<serde_json::Value>(&raw)
         .with_context(|| format!("failed to parse {}", path.display()))?;
-    Ok(is_codexhub_auth_json(&auth))
+    Ok(is_ppim_auth_json(&auth))
 }
 
 fn backup_existing(path: &Path) -> Result<()> {
@@ -3269,7 +3261,7 @@ fn local_chatgpt_jwt(identity: &LocalAuthIdentity) -> Result<String> {
                 "id": identity.account_id,
                 "is_default": true,
                 "role": "owner",
-                "title": "CodexHub Local",
+                "title": "PPim Local",
             }]
         },
         "scp": [
@@ -3344,7 +3336,7 @@ fn civil_from_days(days_since_unix_epoch: i64) -> (i32, u32, u32) {
 
 pub(crate) fn default_codex_home() -> PathBuf {
     // This helper configures the separately launched Codex App, not the
-    // CODEX_HOME of the process that happens to run codexhub.
+    // CODEX_HOME of the process that happens to run ppim.
     std::env::var_os("HOME")
         .map(|home| PathBuf::from(home).join(".codex"))
         .or_else(|| std::env::var_os("USERPROFILE").map(|home| PathBuf::from(home).join(".codex")))
@@ -3366,9 +3358,9 @@ pub(crate) fn clear_codex_models_cache(codex_home: Option<PathBuf>) -> Result<bo
 // ...) on disk under `cache/codex_app_directory/<hash>.json`. That cache has no
 // TTL: `codex_connectors::cached_directory_connectors` returns a disk `Hit`
 // verbatim, so a stale catalog captured under an official ChatGPT backend keeps
-// surfacing thousands of unusable Apps even after codexhub starts serving an
+// surfacing thousands of unusable Apps even after ppim starts serving an
 // empty `/api/connectors/directory/list`. We wipe the cache during the initial
-// "初始化 Codex 配置" flow so a codex-app restart repopulates it from codexhub's
+// "初始化 Codex 配置" flow so a codex-app restart repopulates it from ppim's
 // (empty) directory instead. This is pure cache, so the uninstall/restore path
 // intentionally leaves it alone.
 fn clear_connector_directory_cache(codex_home: &Path) -> Result<usize> {
@@ -3412,20 +3404,16 @@ struct LegacyBundledPluginStateCleanup {
     removed_remote_catalog_files: usize,
 }
 
-fn clear_legacy_codexhub_bundled_plugin_state(
+fn clear_legacy_ppim_bundled_plugin_state(
     codex_home: &Path,
 ) -> Result<LegacyBundledPluginStateCleanup> {
     Ok(LegacyBundledPluginStateCleanup {
-        removed_remote_identity_files: clear_legacy_codexhub_bundled_remote_identity_files(
-            codex_home,
-        )?,
-        removed_remote_catalog_files: clear_legacy_codexhub_bundled_remote_catalog_files(
-            codex_home,
-        )?,
+        removed_remote_identity_files: clear_legacy_ppim_bundled_remote_identity_files(codex_home)?,
+        removed_remote_catalog_files: clear_legacy_ppim_bundled_remote_catalog_files(codex_home)?,
     })
 }
 
-fn clear_legacy_codexhub_bundled_remote_identity_files(codex_home: &Path) -> Result<usize> {
+fn clear_legacy_ppim_bundled_remote_identity_files(codex_home: &Path) -> Result<usize> {
     let bundled_cache_root = codex_home
         .join("plugins")
         .join("cache")
@@ -3444,7 +3432,7 @@ fn clear_legacy_codexhub_bundled_remote_identity_files(codex_home: &Path) -> Res
         let Ok(contents) = std::fs::read_to_string(&metadata_path) else {
             continue;
         };
-        if !contents.contains(CODEXHUB_BUNDLED_REMOTE_ID_PREFIX) {
+        if !contents.contains(PPIM_BUNDLED_REMOTE_ID_PREFIX) {
             continue;
         }
         std::fs::remove_file(&metadata_path)
@@ -3454,7 +3442,7 @@ fn clear_legacy_codexhub_bundled_remote_identity_files(codex_home: &Path) -> Res
     Ok(removed)
 }
 
-fn clear_legacy_codexhub_bundled_remote_catalog_files(codex_home: &Path) -> Result<usize> {
+fn clear_legacy_ppim_bundled_remote_catalog_files(codex_home: &Path) -> Result<usize> {
     let catalog_cache_root = codex_home.join("cache").join("remote_plugin_catalog");
     let Ok(entries) = std::fs::read_dir(&catalog_cache_root) else {
         return Ok(0);
@@ -3469,7 +3457,7 @@ fn clear_legacy_codexhub_bundled_remote_catalog_files(codex_home: &Path) -> Resu
         let Ok(contents) = std::fs::read_to_string(&path) else {
             continue;
         };
-        if !contents.contains(CODEXHUB_BUNDLED_REMOTE_ID_PREFIX) {
+        if !contents.contains(PPIM_BUNDLED_REMOTE_ID_PREFIX) {
             continue;
         }
         std::fs::remove_file(&path)
@@ -3508,7 +3496,7 @@ mod tests {
         );
         assert_eq!(
             provider_http_header_value(provider, OPENAI_ACTOR_AUTHORIZATION_HEADER),
-            Some(CODEXHUB_ACTOR_AUTHORIZATION_VALUE)
+            Some(PPIM_ACTOR_AUTHORIZATION_VALUE)
         );
         assert_eq!(
             provider["supports_standalone_web_search"].as_bool(),
@@ -3794,7 +3782,7 @@ base_url = "http://127.0.0.1:3847/ai-gateway/v1"
 wire_api = "responses"
 requires_openai_auth = false
 experimental_bearer_token = "dummy-token"
-http_headers = { x-openai-actor-authorization = "codexhub-local" }
+http_headers = { x-openai-actor-authorization = "ppim-local" }
 "#,
         )
         .expect("write current actor-authorized gateway config");
@@ -3835,7 +3823,7 @@ base_url = "http://127.0.0.1:3847/ai-gateway/v1"
 wire_api = "responses"
 requires_openai_auth = false
 experimental_bearer_token = "dummy-token"
-http_headers = { x-openai-actor-authorization = "codexhub-local" }
+http_headers = { x-openai-actor-authorization = "ppim-local" }
 "#,
         )
         .expect("write actor-authorized gateway config");
@@ -4128,14 +4116,14 @@ http_headers = { x-openai-actor-authorization = "codexhub-local" }
         let mut previous: serde_json::Value =
             serde_json::from_slice(&std::fs::read(&auth_path).unwrap()).unwrap();
         previous["auth_mode"] = json!("chatgpt");
-        assert!(is_codexhub_auth_json(&previous));
+        assert!(is_ppim_auth_json(&previous));
         std::fs::write(&auth_path, serde_json::to_vec(&previous).unwrap()).unwrap();
 
         configure_codex_app(options).unwrap();
         let current: serde_json::Value =
             serde_json::from_slice(&std::fs::read(&auth_path).unwrap()).unwrap();
         assert_eq!(current["auth_mode"], "chatgptAuthTokens");
-        assert!(is_codexhub_auth_json(&current));
+        assert!(is_ppim_auth_json(&current));
         let config = std::fs::read_to_string(codex_home.join("config.toml"))
             .unwrap()
             .parse::<toml_edit::DocumentMut>()
@@ -4184,7 +4172,7 @@ http_headers = { x-openai-actor-authorization = "codexhub-local" }
         .unwrap();
         for mode in ["chatgpt", "chatgptAuthTokens"] {
             official["auth_mode"] = json!(mode);
-            assert!(!is_codexhub_auth_json(&official));
+            assert!(!is_ppim_auth_json(&official));
         }
     }
 
@@ -4288,7 +4276,7 @@ http_headers = { x-openai-actor-authorization = "codexhub-local" }
         doc["features"]["image_generation"] = toml_edit::value(false);
         doc["model"] = toml_edit::value("kimi-k3");
         doc["model_providers"]["ai-gateway"]["http_headers"] =
-            "headers = { x-custom-header = 'keep', X-OpenAI-Actor-Authorization = 'codexhub-local' }"
+            "headers = { x-custom-header = 'keep', X-OpenAI-Actor-Authorization = 'ppim-local' }"
                 .parse::<toml_edit::DocumentMut>()
                 .unwrap()["headers"]
                 .clone();
@@ -4473,7 +4461,7 @@ base_url = "http://localhost:3847/ai-gateway/v1"
 wire_api = "responses"
 requires_openai_auth = false
 env_key = "AI_GATEWAY_API_KEY"
-http_headers = { x-existing = "keep", X-OpenAI-Actor-Authorization = "codexhub-local" }
+http_headers = { x-existing = "keep", X-OpenAI-Actor-Authorization = "ppim-local" }
 "#,
         )
         .expect("write config");
@@ -4552,7 +4540,7 @@ name = "old-provider"
 
         let config = std::fs::read_to_string(report.config_path).expect("read config");
         assert!(config.contains("[features]"));
-        // codexhub always disables the host-owned `codex_apps` MCP, even when the
+        // ppim always disables the host-owned `codex_apps` MCP, even when the
         // user previously enabled the `apps` feature explicitly.
         assert!(config.contains("apps = false"));
         assert!(!config.contains("apps = true"));
@@ -4583,7 +4571,7 @@ keep_me = false
         configure_codex_app(test_configure_options(codex_home.clone())).expect("configure");
 
         let config = std::fs::read_to_string(config_path).expect("read config");
-        // `apps` is no longer a plugin-blocking flag: codexhub keeps it set to
+        // `apps` is no longer a plugin-blocking flag: ppim keeps it set to
         // false so Codex skips the host-owned `codex_apps` MCP registration.
         assert!(config.contains("apps = false"));
         assert!(!config.contains("plugins = false"));
@@ -5613,7 +5601,7 @@ name = "ai-gateway"
 base_url = "http://127.0.0.1:3847/ai-gateway/v1"
 wire_api = "responses"
 requires_openai_auth = false
-http_headers = { x-openai-actor-authorization = "codexhub-local" }
+http_headers = { x-openai-actor-authorization = "ppim-local" }
 
 [model_providers.ai-codex]
 name = "ai-codex"
@@ -5724,7 +5712,7 @@ base_url = "https://api.example.invalid"
             .as_nanos();
         let sequence = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "codexhub-test-{}-{}-{}",
+            "ppim-test-{}-{}-{}",
             std::process::id(),
             nanos,
             sequence
@@ -5889,7 +5877,7 @@ base_url = "https://api.example.invalid"
     }
 
     #[test]
-    fn clear_legacy_codexhub_bundled_plugin_state_removes_only_old_remote_identity() {
+    fn clear_legacy_ppim_bundled_plugin_state_removes_only_old_remote_identity() {
         let codex_home = unique_temp_dir();
         let computer_use_root = codex_home
             .join("plugins")
@@ -5913,10 +5901,10 @@ base_url = "https://api.example.invalid"
             browser_root.join(REMOTE_PLUGIN_INSTALL_METADATA_FILE),
             r#"{"schema_version":1,"remote_plugin_id":"plugins~Plugin_browser"}"#,
         )
-        .expect("write non-codexhub identity");
+        .expect("write non-ppim identity");
 
         let result =
-            clear_legacy_codexhub_bundled_plugin_state(&codex_home).expect("clear legacy state");
+            clear_legacy_ppim_bundled_plugin_state(&codex_home).expect("clear legacy state");
 
         assert_eq!(result.removed_remote_identity_files, 1);
         assert!(
@@ -5935,7 +5923,7 @@ base_url = "https://api.example.invalid"
     }
 
     #[test]
-    fn clear_legacy_codexhub_bundled_plugin_state_removes_old_catalog_cache_only() {
+    fn clear_legacy_ppim_bundled_plugin_state_removes_old_catalog_cache_only() {
         let codex_home = unique_temp_dir();
         let catalog_root = codex_home.join("cache").join("remote_plugin_catalog");
         std::fs::create_dir_all(&catalog_root).expect("create catalog cache");
@@ -5953,7 +5941,7 @@ base_url = "https://api.example.invalid"
         .expect("write curated catalog");
 
         let result =
-            clear_legacy_codexhub_bundled_plugin_state(&codex_home).expect("clear legacy state");
+            clear_legacy_ppim_bundled_plugin_state(&codex_home).expect("clear legacy state");
 
         assert_eq!(result.removed_remote_catalog_files, 1);
         assert!(!legacy_catalog.exists());

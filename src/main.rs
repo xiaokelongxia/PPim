@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 #![cfg_attr(all(windows, feature = "gui"), windows_subsystem = "windows")]
 
 mod ai_gateway;
@@ -66,9 +67,9 @@ async fn async_main(cli: Cli) -> anyhow::Result<()> {
     normalize_config_paths(&mut config, &config_path);
     let log_path = init_logging(&config)?;
     tracing::info!(
-        target: "codexhub::logging",
+        target: "ppim::logging",
         path = %log_path.display(),
-        "codexhub chain log initialized"
+        "ppim chain log initialized"
     );
     if should_save_config {
         config.save(&config_path)?;
@@ -92,9 +93,9 @@ async fn async_main(cli: Cli) -> anyhow::Result<()> {
                     codex_home,
                     backend_url: backend_url.clone(),
                     connection_mode: config.local_connection_mode,
-                    account_id: "acct_codexhub_local".to_string(),
-                    user_id: "user_codexhub_local".to_string(),
-                    email: "codexhub-local@example.local".to_string(),
+                    account_id: "acct_ppim_local".to_string(),
+                    user_id: "user_ppim_local".to_string(),
+                    email: "ppim-local@example.local".to_string(),
                     plan_type: "pro".to_string(),
                     provider_name,
                     provider_base_url,
@@ -154,7 +155,7 @@ fn run_gui_command() -> anyhow::Result<()> {
 
     #[cfg(not(feature = "gui"))]
     {
-        anyhow::bail!("this codexhub build does not include GUI support")
+        anyhow::bail!("this ppim build does not include GUI support")
     }
 }
 
@@ -197,10 +198,10 @@ async fn run_daemon(config_path: PathBuf, config: AppConfig) -> anyhow::Result<(
     let addr: SocketAddr = bind
         .parse()
         .with_context(|| format!("invalid bind address `{bind}`"))?;
-    tracing::info!(target: "codexhub::startup", addr = %addr, "binding local service");
+    tracing::info!(target: "ppim::startup", addr = %addr, "binding local service");
     let listener = TcpListener::bind(addr).await?;
-    println!("codexhub web: http://{addr}");
-    tracing::info!(target: "codexhub::startup", addr = %addr, "local service listener ready");
+    println!("ppim web: http://{addr}");
+    tracing::info!(target: "ppim::startup", addr = %addr, "local service listener ready");
 
     // Environment-variable updates can synchronously broadcast WM_SETTINGCHANGE
     // to every desktop window on Windows. Keep that work out of the service's
@@ -209,9 +210,9 @@ async fn run_daemon(config_path: PathBuf, config: AppConfig) -> anyhow::Result<(
     let backend_url = state.config.lock().await.remote_control_base_url();
     let environment_state = state.clone();
     tokio::spawn(async move {
-        tracing::info!(target: "codexhub::startup", "starting Codex App environment synchronization");
+        tracing::info!(target: "ppim::startup", "starting Codex App environment synchronization");
         let result = tokio::task::spawn_blocking(move || {
-            tracing::info!(target: "codexhub::startup", "Codex App environment synchronization entered blocking worker");
+            tracing::info!(target: "ppim::startup", "Codex App environment synchronization entered blocking worker");
             let gui_api_base = codex_app_config::configure_gui_environment(&backend_url, true);
             let proxy_cleanup = codex_app_config::cleanup_legacy_app_server_proxy_environment();
             (gui_api_base, proxy_cleanup)
@@ -221,7 +222,7 @@ async fn run_daemon(config_path: PathBuf, config: AppConfig) -> anyhow::Result<(
         match result {
             Ok((gui_api_base, proxy_cleanup)) => {
                 tracing::info!(
-                    target: "codexhub::startup",
+                    target: "ppim::startup",
                     configured = gui_api_base.configured,
                     proxy_cleanup_ok = proxy_cleanup.is_ok(),
                     "Codex App environment synchronization finished"
@@ -254,7 +255,7 @@ async fn run_daemon(config_path: PathBuf, config: AppConfig) -> anyhow::Result<(
                     .await;
             }
             Err(error) => {
-                tracing::warn!(target: "codexhub::startup", error = %error, "Codex App environment synchronization worker failed");
+                tracing::warn!(target: "ppim::startup", error = %error, "Codex App environment synchronization worker failed");
                 environment_state
                     .push_event(
                         "warn",
@@ -272,7 +273,7 @@ async fn run_daemon(config_path: PathBuf, config: AppConfig) -> anyhow::Result<(
     if let Some(companion_addr) = companion {
         match TcpListener::bind(companion_addr).await {
             Ok(companion_listener) => {
-                println!("codexhub web: http://{companion_addr}");
+                println!("ppim web: http://{companion_addr}");
                 companion_tasks.push(tokio::spawn(serve_http(
                     companion_listener,
                     app.clone(),
@@ -281,7 +282,7 @@ async fn run_daemon(config_path: PathBuf, config: AppConfig) -> anyhow::Result<(
             }
             Err(err) => {
                 tracing::warn!(
-                    target: "codexhub::server",
+                    target: "ppim::server",
                     addr = %companion_addr,
                     error = %err,
                     "compatible loopback listener unavailable"
@@ -302,14 +303,14 @@ async fn run_daemon(config_path: PathBuf, config: AppConfig) -> anyhow::Result<(
             Ok(Ok(())) => {}
             Ok(Err(err)) => {
                 tracing::warn!(
-                    target: "codexhub::server",
+                    target: "ppim::server",
                     error = %err,
                     "compatible loopback server stopped with error"
                 );
             }
             Err(err) => {
                 tracing::warn!(
-                    target: "codexhub::server",
+                    target: "ppim::server",
                     error = %err,
                     "compatible loopback server task failed"
                 );
@@ -320,7 +321,7 @@ async fn run_daemon(config_path: PathBuf, config: AppConfig) -> anyhow::Result<(
     match vscode_extension_patch::restore_remote_control() {
         Ok(report) => {
             tracing::info!(
-                target: "codexhub::vscode_extension_patch",
+                target: "ppim::vscode_extension_patch",
                 action = %report.action,
                 extension_js = %report.extension_js.as_ref().map(|path| path.display().to_string()).unwrap_or_default(),
                 message = %report.message,
@@ -329,7 +330,7 @@ async fn run_daemon(config_path: PathBuf, config: AppConfig) -> anyhow::Result<(
         }
         Err(err) => {
             tracing::warn!(
-                target: "codexhub::vscode_extension_patch",
+                target: "ppim::vscode_extension_patch",
                 error = %err,
                 "VS Code Codex extension restore failed"
             );
@@ -411,7 +412,7 @@ fn config_path_from_cli(path: Option<PathBuf>) -> PathBuf {
         return absolutize(path);
     }
 
-    if env::var_os("CODEXHUB_HOME").is_some() {
+    if env::var_os("PPIM_HOME").is_some() {
         return app_support_config_path();
     }
 
@@ -419,7 +420,7 @@ fn config_path_from_cli(path: Option<PathBuf>) -> PathBuf {
         return path;
     }
 
-    if env::var_os("CODEXHUB_USE_REPO_CONFIG").is_none() {
+    if env::var_os("PPIM_USE_REPO_CONFIG").is_none() {
         return app_support_config_path();
     }
 
@@ -434,7 +435,7 @@ fn config_path_from_cli(path: Option<PathBuf>) -> PathBuf {
 }
 
 fn app_support_config_path() -> PathBuf {
-    if let Some(base) = env::var_os("CODEXHUB_HOME").map(PathBuf::from) {
+    if let Some(base) = env::var_os("PPIM_HOME").map(PathBuf::from) {
         return base.join("config.toml");
     }
     platform_app_support_config_path()
@@ -444,7 +445,7 @@ fn app_support_config_path() -> PathBuf {
 fn platform_app_support_config_path() -> PathBuf {
     let legacy = env::var_os("HOME")
         .map(PathBuf::from)
-        .map(|home| home.join("Library/Application Support/CodexHub/config.toml"));
+        .map(|home| home.join("Library/Application Support/PPim/config.toml"));
     if let Some(path) = legacy.filter(|path| path.exists()) {
         return path;
     }
@@ -453,14 +454,14 @@ fn platform_app_support_config_path() -> PathBuf {
         .map(PathBuf::from)
         .or_else(|| env::current_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."));
-    base.join("CodexHub").join("config.toml")
+    base.join("PPim").join("config.toml")
 }
 
 #[cfg(not(target_os = "windows"))]
 fn platform_app_support_config_path() -> PathBuf {
     let base = env::var_os("HOME")
         .map(PathBuf::from)
-        .map(|home| home.join("Library/Application Support/CodexHub"))
+        .map(|home| home.join("Library/Application Support/PPim"))
         .or_else(|| env::current_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."));
     base.join("config.toml")
@@ -489,7 +490,7 @@ fn adjacent_config_from_current_exe() -> Option<PathBuf> {
         .filter(|path| {
             // Only use the exe-adjacent config when its directory is actually
             // writable. Installed builds under protected locations such as
-            // `C:\\Program Files\\CodexHub` ship a default `config.toml` next to
+            // `C:\\Program Files\\PPim` ship a default `config.toml` next to
             // the exe, but the directory is read-only for normal-privilege
             // processes, so saving config there fails. In that case fall through
             // to the per-user app-support path instead.
@@ -506,7 +507,7 @@ fn config_directory_is_writable(dir: &Path) -> bool {
         .duration_since(UNIX_EPOCH)
         .map(|value| value.as_nanos())
         .unwrap_or(0);
-    let probe = dir.join(format!(".codexhub-write-probe-{nanos}"));
+    let probe = dir.join(format!(".ppim-write-probe-{nanos}"));
     match std::fs::File::create(&probe) {
         Ok(_) => {
             let _ = std::fs::remove_file(&probe);
@@ -538,7 +539,7 @@ fn init_logging(config: &AppConfig) -> anyhow::Result<PathBuf> {
     )?;
 
     tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::from_default_env().add_directive("codexhub=info".parse()?))
+        .with_env_filter(EnvFilter::from_default_env().add_directive("ppim=info".parse()?))
         .with_ansi(false)
         .init();
     Ok(path)
@@ -549,7 +550,7 @@ fn effective_chain_log_diagnostic(config: &AppConfig) -> bool {
 }
 
 fn chain_log_path(config: &AppConfig) -> PathBuf {
-    log_dir_from_config(config).join("codexhub-chain.log")
+    log_dir_from_config(config).join("ppim-chain.log")
 }
 
 fn log_dir_from_config(config: &AppConfig) -> PathBuf {
@@ -567,7 +568,7 @@ async fn set_bridge_enabled(config_path: &Path, enabled: bool) -> anyhow::Result
     config.save(&config_path.to_path_buf())?;
     let _ = notify_daemon_bridge(&config, enabled).await;
     println!(
-        "codexhub Feishu bridge {}",
+        "ppim Feishu bridge {}",
         if enabled { "enabled" } else { "disabled" }
     );
     Ok(())

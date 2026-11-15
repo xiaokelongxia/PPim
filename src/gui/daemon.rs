@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     cell::RefCell,
     collections::HashSet,
@@ -83,7 +84,7 @@ pub(super) fn stop_existing_daemon(api: &ApiClient, text: GuiText) -> Result<(),
         .ok_or_else(|| text.daemon_port_unknown(&api.base_url))?;
     let mut target_pids = HashSet::new();
     if let Ok(identity) = api.daemon_identity() {
-        if identity.pid != std::process::id() && process_is_codexhub(identity.pid) {
+        if identity.pid != std::process::id() && process_is_ppim(identity.pid) {
             target_pids.insert(identity.pid);
         }
         daemon_manager_log(format!(
@@ -95,7 +96,7 @@ pub(super) fn stop_existing_daemon(api: &ApiClient, text: GuiText) -> Result<(),
     if let Some(config_path) = daemon_config_path()
         && let Some(metadata) = read_active_daemon_metadata(&config_path)
         && metadata.identity.pid != std::process::id()
-        && process_is_codexhub(metadata.identity.pid)
+        && process_is_ppim(metadata.identity.pid)
     {
         target_pids.insert(metadata.identity.pid);
     }
@@ -108,7 +109,7 @@ pub(super) fn stop_existing_daemon(api: &ApiClient, text: GuiText) -> Result<(),
     let owners = port_owners(port);
     if let Some(owners) = owners.as_ref() {
         for owner in owners {
-            if owner.pid != std::process::id() && command_is_codexhub(&owner.command) {
+            if owner.pid != std::process::id() && command_is_ppim(&owner.command) {
                 target_pids.insert(owner.pid);
             }
         }
@@ -353,7 +354,7 @@ pub(super) fn replace_managed_daemon(daemon_child: &Rc<RefCell<Option<Child>>>, 
 fn wait_for_daemon_stopped(api: &ApiClient, target_pids: &[u32], timeout: Duration) -> bool {
     let deadline = Instant::now() + timeout;
     loop {
-        let processes_stopped = target_pids.iter().all(|pid| !process_is_codexhub(*pid));
+        let processes_stopped = target_pids.iter().all(|pid| !process_is_ppim(*pid));
         if processes_stopped && port_is_available(api) {
             return true;
         }
@@ -392,10 +393,10 @@ fn fallback_port_is_available(port: u16) -> bool {
     checked
 }
 
-fn command_is_codexhub(command: &str) -> bool {
+fn command_is_ppim(command: &str) -> bool {
     let command = command.trim().replace('\\', "/");
     let executable = command.rsplit('/').next().unwrap_or_default();
-    executable.eq_ignore_ascii_case("codexhub") || executable.eq_ignore_ascii_case("codexhub.exe")
+    executable.eq_ignore_ascii_case("ppim") || executable.eq_ignore_ascii_case("ppim.exe")
 }
 
 #[cfg(unix)]
@@ -504,23 +505,23 @@ fn windows_process_name(pid: u32) -> Option<String> {
 }
 
 #[cfg(unix)]
-fn process_is_codexhub(pid: u32) -> bool {
+fn process_is_ppim(pid: u32) -> bool {
     let pid = pid.to_string();
     let output = Command::new("/bin/ps")
         .args(["-p", pid.as_str(), "-o", "comm="])
         .output();
     output
         .ok()
-        .is_some_and(|output| command_is_codexhub(&String::from_utf8_lossy(&output.stdout)))
+        .is_some_and(|output| command_is_ppim(&String::from_utf8_lossy(&output.stdout)))
 }
 
 #[cfg(windows)]
-fn process_is_codexhub(pid: u32) -> bool {
-    windows_process_name(pid).is_some_and(|name| command_is_codexhub(&name))
+fn process_is_ppim(pid: u32) -> bool {
+    windows_process_name(pid).is_some_and(|name| command_is_ppim(&name))
 }
 
 #[cfg(all(not(unix), not(windows)))]
-fn process_is_codexhub(_pid: u32) -> bool {
+fn process_is_ppim(_pid: u32) -> bool {
     false
 }
 
@@ -586,13 +587,13 @@ pub(super) fn append_daemon_args(command: &mut Command) {
 }
 
 pub(super) fn daemon_config_path() -> Option<PathBuf> {
-    if env::var_os("CODEXHUB_HOME").is_some() {
+    if env::var_os("PPIM_HOME").is_some() {
         return Some(app_support_config_path());
     }
     if let Some(path) = adjacent_config_from_current_exe() {
         return Some(path);
     }
-    if env::var_os("CODEXHUB_USE_REPO_CONFIG").is_some() {
+    if env::var_os("PPIM_USE_REPO_CONFIG").is_some() {
         return std::env::current_dir()
             .ok()
             .map(|cwd| cwd.join("config.toml"))
@@ -607,7 +608,7 @@ pub(super) fn daemon_config_path() -> Option<PathBuf> {
 }
 
 pub(super) fn app_support_config_path() -> PathBuf {
-    if let Some(base) = env::var_os("CODEXHUB_HOME").map(PathBuf::from) {
+    if let Some(base) = env::var_os("PPIM_HOME").map(PathBuf::from) {
         return base.join("config.toml");
     }
     platform_app_support_config_path()
@@ -676,20 +677,20 @@ fn daemon_startup_log_path_for_config_path(config_path: &Path) -> PathBuf {
                 config.state_path
             }
         })
-        .unwrap_or_else(|| base.join("codexhub-state.json"));
+        .unwrap_or_else(|| base.join("ppim-state.json"));
     state_path
         .parent()
         .map(Path::to_path_buf)
         .unwrap_or(base)
         .join("logs")
-        .join("codexhub-daemon-startup.log")
+        .join("ppim-daemon-startup.log")
 }
 
 #[cfg(target_os = "windows")]
 pub(super) fn platform_app_support_config_path() -> PathBuf {
     let legacy = env::var_os("HOME")
         .map(PathBuf::from)
-        .map(|home| home.join("Library/Application Support/CodexHub/config.toml"));
+        .map(|home| home.join("Library/Application Support/PPim/config.toml"));
     if let Some(path) = legacy.filter(|path| path.exists()) {
         return path;
     }
@@ -698,14 +699,14 @@ pub(super) fn platform_app_support_config_path() -> PathBuf {
         .map(PathBuf::from)
         .or_else(|| env::current_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."));
-    base.join("CodexHub").join("config.toml")
+    base.join("PPim").join("config.toml")
 }
 
 #[cfg(not(target_os = "windows"))]
 pub(super) fn platform_app_support_config_path() -> PathBuf {
     let base = env::var_os("HOME")
         .map(PathBuf::from)
-        .map(|home| home.join("Library/Application Support/CodexHub"))
+        .map(|home| home.join("Library/Application Support/PPim"))
         .or_else(|| env::current_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."));
     base.join("config.toml")
@@ -730,7 +731,7 @@ pub(super) fn adjacent_config_from_current_exe() -> Option<PathBuf> {
         .filter(|path| {
             // Only use the exe-adjacent config when its directory is writable.
             // Installed builds under protected locations such as
-            // `C:\\Program Files\\CodexHub` ship a default `config.toml` next to
+            // `C:\\Program Files\\PPim` ship a default `config.toml` next to
             // the exe, but the directory is read-only for normal-privilege
             // processes, so saving config there fails with HTTP 500. In that
             // case fall through to the per-user app-support path instead.
@@ -747,7 +748,7 @@ fn config_directory_is_writable(dir: &Path) -> bool {
         .duration_since(UNIX_EPOCH)
         .map(|value| value.as_nanos())
         .unwrap_or(0);
-    let probe = dir.join(format!(".codexhub-write-probe-{nanos}"));
+    let probe = dir.join(format!(".ppim-write-probe-{nanos}"));
     match std::fs::File::create(&probe) {
         Ok(_) => {
             let _ = std::fs::remove_file(&probe);
@@ -775,17 +776,17 @@ mod tests {
 
     #[test]
     fn daemon_startup_log_follows_relative_state_path() {
-        let root = std::env::temp_dir().join(format!("codexhub-daemon-log-test-{}", now_ms()));
+        let root = std::env::temp_dir().join(format!("ppim-daemon-log-test-{}", now_ms()));
         let config_path = root.join("config.toml");
         std::fs::create_dir_all(&root).expect("create temp dir");
-        std::fs::write(&config_path, "statePath = 'state/codexhub-state.json'\n")
+        std::fs::write(&config_path, "statePath = 'state/ppim-state.json'\n")
             .expect("write config");
 
         assert_eq!(
             daemon_startup_log_path_for_config_path(&config_path),
             root.join("state")
                 .join("logs")
-                .join("codexhub-daemon-startup.log")
+                .join("ppim-daemon-startup.log")
         );
 
         let _ = std::fs::remove_dir_all(root);
@@ -794,11 +795,11 @@ mod tests {
     #[test]
     fn lsof_parser_keeps_pid_and_command_pairs() {
         assert_eq!(
-            parse_lsof_port_owners("p49094\ncCodexHub\np57488\ncother\n"),
+            parse_lsof_port_owners("p49094\ncPPim\np57488\ncother\n"),
             vec![
                 PortOwner {
                     pid: 49094,
-                    command: "CodexHub".to_string(),
+                    command: "PPim".to_string(),
                 },
                 PortOwner {
                     pid: 57488,
@@ -806,14 +807,12 @@ mod tests {
                 },
             ]
         );
-        assert!(command_is_codexhub("CodexHub"));
-        assert!(command_is_codexhub("codexhub"));
-        assert!(command_is_codexhub(
-            "C:\\Program Files\\CodexHub\\codexhub.exe"
-        ));
-        assert!(!command_is_codexhub("codexhub-helper"));
-        assert!(!command_is_codexhub("not-codexhub.exe"));
-        assert!(!command_is_codexhub("other"));
+        assert!(command_is_ppim("PPim"));
+        assert!(command_is_ppim("ppim"));
+        assert!(command_is_ppim("C:\\Program Files\\PPim\\ppim.exe"));
+        assert!(!command_is_ppim("ppim-helper"));
+        assert!(!command_is_ppim("not-ppim.exe"));
+        assert!(!command_is_ppim("other"));
     }
 
     #[test]

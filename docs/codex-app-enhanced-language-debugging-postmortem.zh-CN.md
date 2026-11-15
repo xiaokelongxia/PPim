@@ -1,10 +1,11 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # Codex App 增强启动语言问题复盘
 
 > 日期：2026-07-19
 >
 > 状态：已解决
 >
-> 影响范围：Codex App `26.715.4045`，CodexHub 增强模式启动功能
+> 影响范围：Codex App `26.715.4045`，PPim 增强模式启动功能
 >
 > 复盘时增强脚本版本：`SCRIPT_VERSION = 6`；当前增强脚本已升级为 `SCRIPT_VERSION = 12`
 
@@ -12,7 +13,7 @@
 
 从用户视角看，这个问题只是：
 
-> Codex App 已经选择中文，普通启动可以切换语言，但通过 CodexHub 增强启动后仍显示英文。
+> Codex App 已经选择中文，普通启动可以切换语言，但通过 PPim 增强启动后仍显示英文。
 
 实际排查却跨越了五层状态：
 
@@ -36,7 +37,7 @@
 
 ### 2.1 冷启动时 Statsig 是 `NoValues`
 
-CodexHub 必须先启动 Codex App，等 CDP target 出现后才能注入脚本。真实冷启动中，renderer 在脚本
+PPim 必须先启动 Codex App，等 CDP target 出现后才能注入脚本。真实冷启动中，renderer 在脚本
 接入前已经完成首次挂载，并且错过了可拦截的 bootstrap 时机。此时运行态为：
 
 ```text
@@ -125,7 +126,7 @@ IntlProvider.messages = 9793
 
 ```mermaid
 flowchart TD
-    A["CodexHub 启动 Codex App"] --> B["CDP target 出现"]
+    A["PPim 启动 Codex App"] --> B["CDP target 出现"]
     B --> C["renderer 已先完成首次挂载"]
     C --> D["Statsig store = NoValues"]
     D --> E["v3 等待已有容器"]
@@ -182,9 +183,9 @@ systemLocale = zh-CN
 
 教训：先读取 renderer 最终消费的本地状态，再决定是否需要补后端接口。
 
-### 4.3 混淆 CodexHub 自身语言与 Codex App 语言
+### 4.3 混淆 PPim 自身语言与 Codex App 语言
 
-CodexHub 的 `language = "zh-CN"` 只控制 CodexHub GUI。Codex App 有自己的应用设置、locale resolver
+PPim 的 `language = "zh-CN"` 只控制 PPim GUI。Codex App 有自己的应用设置、locale resolver
 和 React Intl Provider。两者都显示中文时只是结果一致，不代表共享同一个配置源。
 
 教训：跨进程产品必须分别画出配置所有权，不能用一个进程的界面语言推断另一个进程。
@@ -393,17 +394,17 @@ Codex App 更新后，这些结构可能变化。当前实现采取了以下约�
 7. 找不到 React cache 时不报错；如果 Provider 尚未挂载，它会直接读取已经正确的 Statsig 值。
 
 这仍然不是官方稳定 API。每次 Codex App renderer 升级都应自动运行本文诊断矩阵，但验证通过不需要
-修改或发布 CodexHub；只有能力探测失败时才分析新 bundle。失败时增强模式停止覆盖，官方启动保持可用。
+修改或发布 PPim；只有能力探测失败时才分析新 bundle。失败时增强模式停止覆盖，官方启动保持可用。
 
 ## 8. 测试和验证记录
 
 本次修复完成时的验证结果：
 
 ```text
-cargo test --bin codexhub
+cargo test --bin ppim
 528 passed, 0 failed, 2 ignored
 
-cargo check --release --features gui --bin codexhub
+cargo check --release --features gui --bin ppim
 passed
 
 CDP live injection test

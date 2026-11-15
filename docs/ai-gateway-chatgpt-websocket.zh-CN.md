@@ -1,3 +1,4 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # OpenAI / ChatGPT Responses WebSocket
 
 ## Why
@@ -30,7 +31,7 @@ Codex 建立连接时不一定携带模型名，因此不能在握手阶段直�
 
 ## How
 
-1. 复用 CodexHub 出站 HTTP 客户端进行 HTTP/1.1 Upgrade，再接管升级后的流。
+1. 复用 PPim 出站 HTTP 客户端进行 HTTP/1.1 Upgrade，再接管升级后的流。
    因此直连、系统代理、自定义代理和 TLS 策略与 HTTP 请求一致。
 2. 握手使用新的 WebSocket key，校验服务端 accept，不转发客户端握手 key 或扩展。
    ChatGPT 凭证仅发送到已验证的官方后端；OpenAI API Key 仅用于其配置的渠道地址。
@@ -70,7 +71,7 @@ OpenAI / ChatGPT 上游握手拒绝、超时或校验失败时，保存真实失
 2026-09-21：新增 9 项测试，覆盖 OAuth 握手 401 刷新及账号头覆盖、Lite 与
 未知字段保留、响应元数据优先级、HTTP 426 与原 POST 路由、混合渠道拒绝、
 切换账号后的增量请求拒绝、实际代理转发、错误握手校验、连续多轮及取消日志。
-`cargo test --locked --features gui --bin codexhub --quiet`：767 项通过、
+`cargo test --locked --features gui --bin ppim --quiet`：767 项通过、
 2 项忽略、0 项失败。未编译 Codex 源码，未修改运行中客户端的配置。
 
 2026-09-22：扩展 OpenAI Responses 渠道并增加 GUI 开关。新增本地真实 Upgrade

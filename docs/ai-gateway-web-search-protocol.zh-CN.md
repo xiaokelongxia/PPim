@@ -1,4 +1,5 @@
-﻿# AI Gateway Web Search 协议对接说明
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+# AI Gateway Web Search 协议对接说明
 
 状态：已落地。本文记录 Codex 使用的 OpenAI Responses `web_search` 工具，与 Anthropic Messages client tool `WebSearch` 及内部 `web_search_20250305` server tool 之间的转换规则。
 
@@ -418,8 +419,8 @@ Gateway 在 `GlmAnthropic` profile 中：
 当前应保持通过：
 
 ```powershell
-cargo test --features gui --bin codexhub anthropic
-cargo build --release --features gui --bin codexhub
+cargo test --features gui --bin ppim anthropic
+cargo build --release --features gui --bin ppim
 ```
 
 重点测试点：

@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use axum::{
     Json,
     extract::{
@@ -21,7 +22,7 @@ use super::{
     RemoteControlStatusResponse, format_rfc3339_utc, status_snapshot, unix_now_u64,
 };
 
-const CODEXHUB_REMOTE_DISPLAY_NAME: &str = "codexhub";
+const PPIM_REMOTE_DISPLAY_NAME: &str = "ppim";
 
 #[derive(Debug, Deserialize)]
 pub(super) struct RenameEnvironmentRequest {
@@ -143,7 +144,7 @@ fn remote_control_environment_item(snapshot: &RemoteControlStatusResponse) -> Va
         .server_name
         .clone()
         .filter(|value| !value.trim().is_empty())
-        .unwrap_or_else(|| CODEXHUB_REMOTE_DISPLAY_NAME.to_string());
+        .unwrap_or_else(|| PPIM_REMOTE_DISPLAY_NAME.to_string());
 
     json!({
         "id": FEISHU_BRIDGE_ENV_ID,
@@ -195,8 +196,8 @@ fn remote_control_client_item(client: &AuthorizedRemoteControlClient) -> Value {
 fn feishu_bridge_client_item(connected: bool) -> Value {
     remote_control_client_json(RemoteControlClientJson {
         client_id: FEISHU_BRIDGE_CLIENT_ID.to_string(),
-        account_user_id: "user_codexhub_local__acct_codexhub_local".to_string(),
-        display_name: CODEXHUB_REMOTE_DISPLAY_NAME.to_string(),
+        account_user_id: "user_ppim_local__acct_ppim_local".to_string(),
+        display_name: PPIM_REMOTE_DISPLAY_NAME.to_string(),
         device_model: local_device_model(),
         device_type: local_device_type(),
         platform: local_client_platform(),
@@ -317,7 +318,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn feishu_bridge_client_uses_codexhub_display_name() {
+    fn feishu_bridge_client_uses_ppim_display_name() {
         let client = feishu_bridge_client_item(true);
 
         for key in [
@@ -328,12 +329,12 @@ mod tests {
             "device_name",
             "deviceName",
         ] {
-            assert_eq!(client[key], CODEXHUB_REMOTE_DISPLAY_NAME);
+            assert_eq!(client[key], PPIM_REMOTE_DISPLAY_NAME);
         }
     }
 
     #[test]
-    fn remote_control_environment_fallback_uses_codexhub_display_name() {
+    fn remote_control_environment_fallback_uses_ppim_display_name() {
         let environment = remote_control_environment_item(&RemoteControlStatusResponse {
             connected: true,
             initialized: true,
@@ -371,7 +372,7 @@ mod tests {
             "name",
             "title",
         ] {
-            assert_eq!(environment[key], CODEXHUB_REMOTE_DISPLAY_NAME);
+            assert_eq!(environment[key], PPIM_REMOTE_DISPLAY_NAME);
         }
     }
 }

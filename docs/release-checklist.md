@@ -1,4 +1,5 @@
-﻿# Release Checklist
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+# Release Checklist
 
 Use this before publishing the repository or creating a release.
 
@@ -6,7 +7,7 @@ Use this before publishing the repository or creating a release.
 
 - [ ] Choose and add a license file.
 - [ ] Confirm `config.toml` is not tracked.
-- [ ] Confirm `codexhub-state.json` is not tracked.
+- [ ] Confirm `ppim-state.json` is not tracked.
 - [ ] Confirm logs are not tracked.
 - [ ] Confirm build outputs are not tracked.
 - [ ] Remove private screenshots, local paths, tokens, open ids, and chat ids from docs.
@@ -16,7 +17,7 @@ Use this before publishing the repository or creating a release.
 ```powershell
 cargo fmt
 cargo test
-cargo build --release --features gui --bin codexhub
+cargo build --release --features gui --bin ppim
 ```
 
 ## Clean Local Artifacts
@@ -44,7 +45,7 @@ Leaving `release_tag` empty produces build artifacts without publishing.
 
 DMG creation reserves explicit capacity based on logical payload sizes. An
 auto-sized destination filesystem can report `No space left on device` for
-`/Volumes/CodexHub/...` even when the runner still has free disk space. Check
+`/Volumes/PPim/...` even when the runner still has free disk space. Check
 the destination image capacity as well as the runner's available disk space.
 
 ## Functional Smoke Test
@@ -52,7 +53,7 @@ the destination image capacity as well as the runner's available disk space.
 - [ ] Start daemon with a clean config.
 - [ ] Confirm `GET http://127.0.0.1:3847/api/status` returns service status.
 - [ ] Complete Feishu onboarding or enter app credentials.
-- [ ] Configure Codex App from the desktop GUI, or run `codexhub --config config.toml configure-codex-app`.
+- [ ] Configure Codex App from the desktop GUI, or run `ppim --config config.toml configure-codex-app`.
 - [ ] Open Codex App by double-clicking it.
 - [ ] Enable remote control in Codex App.
 - [ ] Confirm remote-control status shows connected and initialized.

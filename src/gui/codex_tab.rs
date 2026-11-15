@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     cell::Cell,
     rc::Rc,
@@ -28,7 +29,7 @@ type CodexModelSlugs = Rc<Vec<String>>;
 type CodexModelChecks = Rc<Vec<CheckBox>>;
 type CodexModelsInitialized = Rc<Cell<bool>>;
 type CodexConfigured = Rc<Cell<bool>>;
-type CodexHubReady = Rc<Cell<bool>>;
+type PPimReady = Rc<Cell<bool>>;
 type CodexServiceEnabled = Rc<Cell<bool>>;
 
 #[derive(Clone)]
@@ -49,7 +50,7 @@ pub(super) struct CodexTab {
     configured: CodexConfigured,
     config_up_to_date: Rc<Cell<bool>>,
     config_saving: Rc<Cell<bool>>,
-    remote_ready: CodexHubReady,
+    remote_ready: PPimReady,
     service_enabled: CodexServiceEnabled,
     local_connection_mode: Rc<Cell<LocalConnectionMode>>,
 }

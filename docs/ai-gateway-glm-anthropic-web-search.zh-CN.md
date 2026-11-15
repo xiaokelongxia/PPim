@@ -1,4 +1,5 @@
-# CodexHub 智谱 Anthropic 搜索协议说明
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+# PPim 智谱 Anthropic 搜索协议说明
 
 更新时间：2026-08-27
 
@@ -10,7 +11,7 @@
 
 ```text
 Codex Responses 请求
-    -> CodexHub AI Gateway
+    -> PPim AI Gateway
     -> 智谱 Anthropic Messages 接口
 ```
 
@@ -65,12 +66,12 @@ web_search_prime` 的内部过程信息。
 这里要区分两个层次：智谱原生服务端搜索通常在同一个 Anthropic SSE 轮次里
 完成 `server_tool_use` 和结果回包；而 Codex 发给网关的是客户端可执行的
 `WebSearch` 意图，网关为了执行并回填结果，仍会发起“模型请求 -> 搜索请求 ->
-模型继续回答”的桥接流程。前者描述上游能力，后者描述 CodexHub 的适配方式，
+模型继续回答”的桥接流程。前者描述上游能力，后者描述 PPim 的适配方式，
 不能把它们简单理解成同一套两段式协议。
 
-### 1.3 CodexHub 的职责
+### 1.3 PPim 的职责
 
-CodexHub 需要完成三件事：
+PPim 需要完成三件事：
 
 1. 把 Codex 的标准搜索工具意图转换成智谱能执行的 Anthropic 搜索请求。
 2. 从智谱的多种结果包装中提取可读的标题、链接和摘要，作为下一轮

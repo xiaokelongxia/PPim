@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="PPim"
+    Manufacturer="PPim"
+    Version="$(var.ProductVersion)"
+    UpgradeCode="{882A472E-E5AC-5CA9-A85B-048FE6078974}"
+    Scope="perMachine"
+    Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="PPimIcon" SourceFile="$(var.SourceDir)\AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="PPimIcon" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="PPim">
+        <Component Id="PPimLicense" Guid="*">
+          <File Id="LicenseFile" Source="$(var.SourceDir)\LICENSE" KeyPath="yes" />
+        </Component>
+        <Component Id="PPimNotice" Guid="*">
+          <File Id="NoticeFile" Source="$(var.SourceDir)\NOTICE" KeyPath="yes" />
+        </Component>
+        <Component Id="PPimExecutable" Guid="{F15C5F41-6DDC-58F9-96AE-55453FB380DC}">
+          <File Id="PPimExe" Source="$(var.SourceDir)\PPim.exe" KeyPath="yes" />
+        </Component>
+        <Component Id="PPimReadme" Guid="{81D0F851-015A-59F3-9B66-778BE0497835}">
+          <File Id="ReadmeMd" Source="$(var.SourceDir)\README.md" KeyPath="yes" />
+        </Component>
+        <Component Id="PPimReadmeEn" Guid="{0F6DC552-E786-5F58-9012-875674E4DC5A}">
+          <File Id="ReadmeEnMd" Source="$(var.SourceDir)\README.en.md" KeyPath="yes" />
+        </Component>
+        <Component Id="PPimConfigExample" Guid="{2ACDE223-E9CF-5A48-A2D2-12E15196EAE9}">
+          <File Id="ConfigExampleToml" Source="$(var.SourceDir)\config.example.toml" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="PPim">
+        <Component Id="PPimStartMenuShortcut" Guid="{51792A36-2BC5-542C-A4DB-07B2057B1661}">
+          <Shortcut
+            Id="PPimStartMenuShortcut"
+            Name="PPim"
+            Description="Open PPim"
+            Target="[INSTALLFOLDER]PPim.exe"
+            WorkingDirectory="INSTALLFOLDER"
+            Icon="PPimIcon" />
+          <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+          <RegistryValue
+            Root="HKLM"
+            Key="Software\PPim"
+            Name="StartMenuShortcut"
+            Type="integer"
+            Value="1"
+            KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="PPimDesktopShortcut" Guid="{B8D23CF1-403C-545D-8DCC-F272C42502D0}">
+        <Shortcut
+          Id="PPimDesktopShortcut"
+          Name="PPim"
+          Description="Open PPim"
+          Target="[INSTALLFOLDER]PPim.exe"
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="PPimIcon" />
+        <RegistryValue
+          Root="HKLM"
+          Key="Software\PPim"
+          Name="DesktopShortcut"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="PPim" Level="1">
+      <ComponentRef Id="PPimLicense" />
+      <ComponentRef Id="PPimNotice" />
+      <ComponentRef Id="PPimExecutable" />
+      <ComponentRef Id="PPimReadme" />
+      <ComponentRef Id="PPimReadmeEn" />
+      <ComponentRef Id="PPimConfigExample" />
+      <ComponentRef Id="PPimStartMenuShortcut" />
+      <ComponentRef Id="PPimDesktopShortcut" />
+    </Feature>
+  </Package>
+</Wix>

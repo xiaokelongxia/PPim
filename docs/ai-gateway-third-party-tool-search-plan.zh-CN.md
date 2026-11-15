@@ -1,3 +1,4 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # 第三方 Provider 的 tool_search 兼容计划
 
 更新时间：2026-07-25
@@ -90,7 +91,7 @@ DeepSeek 的目标改动：
 
 ### 3.2 Grok：做 tool_search 双向翻译
 
-Grok 的目标不是让 xAI 原生理解 Codex 扩展，而是在 CodexHub 内部把 tool_search 映射为
+Grok 的目标不是让 xAI 原生理解 Codex 扩展，而是在 PPim 内部把 tool_search 映射为
 Grok 能接受的普通 function。
 
 请求侧：
@@ -164,7 +165,7 @@ Grok：
 面向用户可以这样描述：
 
 > 改进第三方模型的 Codex 工具发现能力。DeepSeek 将支持 Codex 本地工具搜索；
-> Grok 将通过 CodexHub 做 tool_search 双向协议翻译，从而更稳定地发现并调用 MCP、插件和
+> Grok 将通过 PPim 做 tool_search 双向协议翻译，从而更稳定地发现并调用 MCP、插件和
 > Codex 本地工具。联网搜索 web_search / web.run 不在本次改动范围内。
 
 ## 7. 暂不做

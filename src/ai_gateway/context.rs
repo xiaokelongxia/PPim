@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use axum::http::{HeaderMap, HeaderName};
 
 /// 从 HTTP header 提取的请求上下文。
@@ -94,7 +95,7 @@ impl GatewayContext {
             .or_else(|| session_id.clone())
             .or_else(|| thread_id.clone())
             .or_else(|| metadata_session_id.clone())
-            .unwrap_or_else(|| format!("codexhub:{}", uuid::Uuid::new_v4()));
+            .unwrap_or_else(|| format!("ppim:{}", uuid::Uuid::new_v4()));
 
         let upstream_headers = collect_upstream_headers(headers);
 
@@ -139,10 +140,10 @@ fn collect_upstream_headers(headers: &HeaderMap) -> HeaderMap {
 
 fn forwarded_user_agent(value: &axum::http::HeaderValue) -> Option<axum::http::HeaderValue> {
     let value = value.to_str().ok()?;
-    axum::http::HeaderValue::from_str(&strip_codexhub_user_agent_suffix(value)).ok()
+    axum::http::HeaderValue::from_str(&strip_ppim_user_agent_suffix(value)).ok()
 }
 
-fn strip_codexhub_user_agent_suffix(value: &str) -> String {
+fn strip_ppim_user_agent_suffix(value: &str) -> String {
     let value = value.trim();
     let Some(prefix_end) = value.rfind(" (") else {
         return value.to_string();
@@ -155,7 +156,7 @@ fn strip_codexhub_user_agent_suffix(value: &str) -> String {
     let Some((name, version)) = suffix.split_once(';') else {
         return value.to_string();
     };
-    if name.trim().eq_ignore_ascii_case("codexhub") && !version.trim().is_empty() {
+    if name.trim().eq_ignore_ascii_case("ppim") && !version.trim().is_empty() {
         value[..prefix_end].trim_end().to_string()
     } else {
         value.to_string()
@@ -241,7 +242,7 @@ mod tests {
     fn test_fallback_generates_uuid() {
         let headers = HeaderMap::new();
         let ctx = GatewayContext::extract(&headers, None);
-        assert!(ctx.prompt_cache_key.starts_with("codexhub:"));
+        assert!(ctx.prompt_cache_key.starts_with("ppim:"));
     }
 
     #[test]
@@ -281,7 +282,7 @@ mod tests {
         headers.insert("authorization", HeaderValue::from_static("Bearer codex"));
         headers.insert(
             "x-openai-actor-authorization",
-            HeaderValue::from_static("codexhub-local"),
+            HeaderValue::from_static("ppim-local"),
         );
         headers.insert("content-type", HeaderValue::from_static("text/plain"));
         headers.insert("content-length", HeaderValue::from_static("123"));
@@ -356,12 +357,12 @@ mod tests {
     }
 
     #[test]
-    fn test_codexhub_user_agent_suffix_removed_for_upstream() {
+    fn test_ppim_user_agent_suffix_removed_for_upstream() {
         let mut headers = HeaderMap::new();
         headers.insert(
             "user-agent",
             HeaderValue::from_static(
-                "Codex Desktop/0.142.3 (Windows 10.0.26200; x86_64) unknown (codexhub; 0.3.3)",
+                "Codex Desktop/0.142.3 (Windows 10.0.26200; x86_64) unknown (ppim; 0.3.3)",
             ),
         );
 
@@ -374,10 +375,10 @@ mod tests {
     }
 
     #[test]
-    fn test_user_agent_without_codexhub_suffix_is_kept() {
-        assert_eq!(strip_codexhub_user_agent_suffix("Codex/1.0"), "Codex/1.0");
+    fn test_user_agent_without_ppim_suffix_is_kept() {
+        assert_eq!(strip_ppim_user_agent_suffix("Codex/1.0"), "Codex/1.0");
         assert_eq!(
-            strip_codexhub_user_agent_suffix("Codex/1.0 (other; 1.2.3)"),
+            strip_ppim_user_agent_suffix("Codex/1.0 (other; 1.2.3)"),
             "Codex/1.0 (other; 1.2.3)"
         );
     }

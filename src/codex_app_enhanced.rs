@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     collections::HashSet,
     process::Command,
@@ -40,7 +41,7 @@ const SUPPORTED_FEATURE_GATES: &[&str] = &[
     "2296472986",
     "3446105535",
 ];
-const LEGACY_CODEXHUB_FEATURE_GATES: &[&str] = &[
+const LEGACY_PPIM_FEATURE_GATES: &[&str] = &[
     "1834314516",
     "1714131075",
     "72045066",
@@ -1031,7 +1032,7 @@ async fn inspect_injected_status_on_socket(active: &mut ActiveInjection) -> Resu
     let gates = serde_json::to_string(SUPPORTED_FEATURE_GATES)?;
     let expression = format!(
         r#"(() => {{
-           const enhanced = window.__CODEXHUB_ENHANCED_MODE__;
+           const enhanced = window.__PPIM_ENHANCED_MODE__;
            const root = window.__STATSIG__;
            let instance = null;
            try {{ instance = typeof root?.instance === "function" ? root.instance() : null; }} catch {{}}
@@ -1053,15 +1054,15 @@ async fn inspect_injected_status_on_socket(active: &mut ActiveInjection) -> Resu
             useHiddenModels: config?.use_hidden_models ?? true,
             keyGatesEnabled: gates.filter((gate) => client?.checkGate?.(gate) === true).length,
             i18nEnabled: i18n?.get?.("enable_i18n", false) === true,
-            fastInitializeApplied: Boolean(window.__CODEXHUB_ENHANCED_MODE__?.fastInitializeApplied),
-            fastInitializeSource: window.__CODEXHUB_ENHANCED_MODE__?.fastInitializeSource ?? null,
+            fastInitializeApplied: Boolean(window.__PPIM_ENHANCED_MODE__?.fastInitializeApplied),
+            fastInitializeSource: window.__PPIM_ENHANCED_MODE__?.fastInitializeSource ?? null,
             localInitializeInstalled: Boolean(enhanced?.localInitializeInstalled),
             localInitializeActive: Boolean(enhanced?.localInitializeActive),
             localInitializeUrl: enhanced?.localInitializeUrl ?? null,
             localInitializeError: enhanced?.localInitializeError ?? null,
             localBaseAvailable: Boolean(enhanced?.localBaseAvailable),
-            bootstrapIntercepted: Boolean(window.__CODEXHUB_ENHANCED_MODE__?.bootstrapIntercepted),
-            bootstrapSource: window.__CODEXHUB_ENHANCED_MODE__?.bootstrapSource ?? null,
+            bootstrapIntercepted: Boolean(window.__PPIM_ENHANCED_MODE__?.bootstrapIntercepted),
+            bootstrapSource: window.__PPIM_ENHANCED_MODE__?.bootstrapSource ?? null,
             modelConfigId: enhanced?.modelConfigId ?? null,
             modelConfigSource: enhanced?.modelConfigSource ?? null,
             modelConfigSupported: Boolean(enhanced?.modelConfigSupported),
@@ -1073,25 +1074,25 @@ async fn inspect_injected_status_on_socket(active: &mut ActiveInjection) -> Resu
             compatibilityFailure: enhanced?.compatibilityFailure ?? null,
             storeSource: client?._store?.getSource?.() ?? null,
             scriptAttempts: Number(enhanced?.attempts ?? 0),
-            routesMounted: Boolean(window.__CODEXHUB_ENHANCED_MODE__?.routesMounted),
-            rendererReadyMs: window.__CODEXHUB_ENHANCED_MODE__?.routesMountedAtMs ?? null,
+            routesMounted: Boolean(window.__PPIM_ENHANCED_MODE__?.routesMounted),
+            rendererReadyMs: window.__PPIM_ENHANCED_MODE__?.routesMountedAtMs ?? null,
             pluginCatalogBridgeInstalled: Boolean(
-              window.__CODEXHUB_ENHANCED_MODE__?.pluginCatalogBridgeInstalled
+              window.__PPIM_ENHANCED_MODE__?.pluginCatalogBridgeInstalled
             ),
             pluginCatalogDispatchPatched: Boolean(
-              window.__CODEXHUB_ENHANCED_MODE__?.pluginCatalogDispatchPatched
+              window.__PPIM_ENHANCED_MODE__?.pluginCatalogDispatchPatched
             ),
             pluginCatalogResponsesAdapted: Number(
-              window.__CODEXHUB_ENHANCED_MODE__?.pluginCatalogResponsesAdapted ?? 0
+              window.__PPIM_ENHANCED_MODE__?.pluginCatalogResponsesAdapted ?? 0
             ),
             pluginCatalogCacheRefreshAttempted: Boolean(
-              window.__CODEXHUB_ENHANCED_MODE__?.pluginCatalogCacheRefreshAttempted
+              window.__PPIM_ENHANCED_MODE__?.pluginCatalogCacheRefreshAttempted
             ),
             pluginCatalogCacheRefreshed: Boolean(
-              window.__CODEXHUB_ENHANCED_MODE__?.pluginCatalogCacheRefreshed
+              window.__PPIM_ENHANCED_MODE__?.pluginCatalogCacheRefreshed
             ),
             pluginCatalogCacheRefreshError:
-              window.__CODEXHUB_ENHANCED_MODE__?.pluginCatalogCacheRefreshError ?? null,
+              window.__PPIM_ENHANCED_MODE__?.pluginCatalogCacheRefreshError ?? null,
           }};
         }})()"#
     );
@@ -1112,9 +1113,8 @@ async fn inspect_injected_status_on_socket(active: &mut ActiveInjection) -> Resu
 fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<String> {
     let models = serde_json::to_string(models)?;
     let gates = serde_json::to_string(SUPPORTED_FEATURE_GATES)?;
-    let legacy_gates = serde_json::to_string(LEGACY_CODEXHUB_FEATURE_GATES)?;
-    let mut local_initialize_url =
-        Url::parse(backend_url).context("解析 CodexHub 本地后端地址失败")?;
+    let legacy_gates = serde_json::to_string(LEGACY_PPIM_FEATURE_GATES)?;
+    let mut local_initialize_url = Url::parse(backend_url).context("解析 PPim 本地后端地址失败")?;
     local_initialize_url.set_path("/codex-app/statsig/v1/initialize");
     local_initialize_url.set_query(None);
     local_initialize_url.set_fragment(None);
@@ -1122,11 +1122,11 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
     let script_version = ENHANCED_SCRIPT_VERSION;
     Ok(format!(
         r#"(() => {{
-  const MARKER = "__CODEXHUB_ENHANCED_MODE__";
+  const MARKER = "__PPIM_ENHANCED_MODE__";
   const SCRIPT_VERSION = {script_version};
   const MODELS = {models};
   const SUPPORTED_GATES = {gates};
-  const LEGACY_CODEXHUB_GATES = {legacy_gates};
+  const LEGACY_PPIM_GATES = {legacy_gates};
   const LOCAL_STATSIG_INITIALIZE_URL = {local_initialize_url};
   const existing = window[MARKER];
   if (existing?.installed && existing.version === SCRIPT_VERSION) {{
@@ -1190,8 +1190,8 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
   const isObject = (value) => value !== null
     && typeof value === "object"
     && !Array.isArray(value);
-  const isCodexHubLocalEntry = (entry) => isObject(entry)
-    && (entry.rule_id === "codexhub-local" || entry.r === "codexhub-local");
+  const isPPimLocalEntry = (entry) => isObject(entry)
+    && (entry.rule_id === "ppim-local" || entry.r === "ppim-local");
   const statsigEntryValue = (values, entry) => {{
     if (!isObject(entry)) return null;
     if (isObject(entry.value)) return entry.value;
@@ -1211,7 +1211,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
     if (!isObject(values)) return;
     const modelEntries = Object.entries(values.dynamic_configs ?? {{}})
       .filter(([, entry]) => isModelConfigValue(statsigEntryValue(values, entry)));
-    const modelMatch = modelEntries.find(([, entry]) => !isCodexHubLocalEntry(entry))
+    const modelMatch = modelEntries.find(([, entry]) => !isPPimLocalEntry(entry))
       ?? modelEntries[0];
     if (modelMatch) {{
       state.modelConfigId = modelMatch[0];
@@ -1224,7 +1224,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
     }}
     const i18nEntries = Object.entries(values.layer_configs ?? {{}})
       .filter(([, entry]) => isI18nLayerValue(statsigEntryValue(values, entry)));
-    const i18nMatch = i18nEntries.find(([, entry]) => !isCodexHubLocalEntry(entry))
+    const i18nMatch = i18nEntries.find(([, entry]) => !isPPimLocalEntry(entry))
       ?? i18nEntries[0];
     if (i18nMatch) {{
       state.i18nLayerId = i18nMatch[0];
@@ -1271,9 +1271,9 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
       : currentI18nLayer?.v && values.values[currentI18nLayer.v]
         && typeof values.values[currentI18nLayer.v] === "object"
         ? values.values[currentI18nLayer.v]
-        : values.values.codexhub_i18n_layer_config
-        && typeof values.values.codexhub_i18n_layer_config === "object"
-        ? values.values.codexhub_i18n_layer_config
+        : values.values.ppim_i18n_layer_config
+        && typeof values.values.ppim_i18n_layer_config === "object"
+        ? values.values.ppim_i18n_layer_config
         : {{}};
     const modelEntry = values.dynamic_configs[modelConfigId];
     const modelIsV2 = typeof modelEntry?.v === "string"
@@ -1294,9 +1294,9 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
       || modelIsV2 && i18nIsV2);
     if (isV2) values.response_format = "init-v2";
     else if (values.response_format === "init-v2") delete values.response_format;
-    for (const gate of LEGACY_CODEXHUB_GATES) {{
+    for (const gate of LEGACY_PPIM_GATES) {{
       const current = values.feature_gates[gate];
-      if (current?.rule_id === "codexhub-local" || current?.r === "codexhub-local") {{
+      if (current?.rule_id === "ppim-local" || current?.r === "ppim-local") {{
         delete values.feature_gates[gate];
       }}
     }}
@@ -1305,8 +1305,8 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
       const next = {{
         ...(current && typeof current === "object" ? current : {{}}),
         name: gate,
-        rule_id: "codexhub-local",
-        r: "codexhub-local",
+        rule_id: "ppim-local",
+        r: "ppim-local",
         secondary_exposures: current?.secondary_exposures ?? current?.s ?? [],
         s: current?.s ?? current?.secondary_exposures ?? [],
         version: current?.version ?? 1,
@@ -1332,8 +1332,8 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
     const nextConfig = {{
       ...(current && typeof current === "object" ? current : {{}}),
       name: modelConfigId,
-      rule_id: "codexhub-local",
-      r: "codexhub-local",
+      rule_id: "ppim-local",
+      r: "ppim-local",
       secondary_exposures: current?.secondary_exposures ?? [],
       s: current?.s ?? current?.secondary_exposures ?? [],
       version: current?.version ?? 1,
@@ -1343,7 +1343,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
       passed: true,
     }};
     if (isV2) {{
-      const modelKey = typeof current?.v === "string" ? current.v : "codexhub_model_list_config";
+      const modelKey = typeof current?.v === "string" ? current.v : "ppim_model_list_config";
       nextConfig.v = modelKey;
       delete nextConfig.value;
       values.values[modelKey] = modelValue;
@@ -1360,8 +1360,8 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
     const nextI18nLayer = {{
       ...(currentI18nLayer && typeof currentI18nLayer === "object" ? currentI18nLayer : {{}}),
       name: i18nLayerId,
-      rule_id: "codexhub-local",
-      r: "codexhub-local",
+      rule_id: "ppim-local",
+      r: "ppim-local",
       secondary_exposures: currentI18nLayer?.secondary_exposures ?? currentI18nLayer?.s ?? [],
       s: currentI18nLayer?.s ?? currentI18nLayer?.secondary_exposures ?? [],
       id_type: currentI18nLayer?.id_type ?? currentI18nLayer?.i ?? "userID",
@@ -1371,7 +1371,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
     if (isV2) {{
       const layerKey = typeof currentI18nLayer?.v === "string"
         ? currentI18nLayer.v
-        : "codexhub_i18n_layer_config";
+        : "ppim_i18n_layer_config";
       nextI18nLayer.v = layerKey;
       delete nextI18nLayer.value;
       values.values[layerKey] = i18nValue;
@@ -1396,7 +1396,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
       ...Object.values(values.layer_configs),
     ];
     const hasOfficialEntry = entries.some((entry) => isObject(entry)
-      && !isCodexHubLocalEntry(entry));
+      && !isPPimLocalEntry(entry));
     if (!hasOfficialEntry) return false;
     const valueCount = isObject(values.values) ? Object.keys(values.values).length : 0;
     const sectionCount = Object.keys(values.feature_gates).length
@@ -1410,28 +1410,28 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
     return hasRuntimeConfig || hasEvaluationMetadata || valueCount > 0 || sectionCount >= 4;
   }};
 
-  const isCompleteCodexHubValues = (values) => {{
+  const isCompletePPimValues = (values) => {{
     if (!isObject(values)
       || !isObject(values.feature_gates)
       || !isObject(values.dynamic_configs)
       || !isObject(values.layer_configs)) return false;
     const modelEntry = values.dynamic_configs[DEFAULT_MODEL_CONFIG_ID];
     const i18nEntry = values.layer_configs[DEFAULT_I18N_LAYER_ID];
-    return isCodexHubLocalEntry(modelEntry)
+    return isPPimLocalEntry(modelEntry)
       && isModelConfigValue(statsigEntryValue(values, modelEntry))
-      && isCodexHubLocalEntry(i18nEntry)
+      && isPPimLocalEntry(i18nEntry)
       && isI18nLayerValue(statsigEntryValue(values, i18nEntry));
   }};
 
   const isUsableBaseValues = (values) => isCompleteOfficialValues(values)
-    || isCompleteCodexHubValues(values);
+    || isCompletePPimValues(values);
 
   const markBaseAvailability = (values) => {{
     if (isCompleteOfficialValues(values)) state.officialBaseAvailable = true;
-    if (isCompleteCodexHubValues(values)) state.localBaseAvailable = true;
+    if (isCompletePPimValues(values)) state.localBaseAvailable = true;
   }};
 
-  const STORE_PATCH_MARKER = "__CODEXHUB_ENHANCED_SET_VALUES_PATCH__";
+  const STORE_PATCH_MARKER = "__PPIM_ENHANCED_SET_VALUES_PATCH__";
   const installStorePatch = (client) => {{
     const store = client?._store;
     if (!store || typeof store.setValues !== "function") return false;
@@ -1507,7 +1507,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
     }}
   }};
 
-  const FAST_INITIALIZE_PATCH_MARKER = "__CODEXHUB_ENHANCED_FAST_INITIALIZE_PATCH__";
+  const FAST_INITIALIZE_PATCH_MARKER = "__PPIM_ENHANCED_FAST_INITIALIZE_PATCH__";
   const installFastInitializePatch = (client) => {{
     if (!client
       || typeof client.initializeAsync !== "function"
@@ -1614,7 +1614,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
 
   const hookFirstInstance = (statsig) => {{
     if (!statsig || typeof statsig !== "object") return;
-    const marker = "__CODEXHUB_ENHANCED_FIRST_INSTANCE_HOOK__";
+    const marker = "__PPIM_ENHANCED_FIRST_INSTANCE_HOOK__";
     if (statsig[marker]) {{
       installStatsigClientPatches(statsig);
       return;
@@ -1639,7 +1639,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
   }};
 
   const hookStatsigGlobal = () => {{
-    const marker = "__CODEXHUB_ENHANCED_GLOBAL_HOOK__";
+    const marker = "__PPIM_ENHANCED_GLOBAL_HOOK__";
     const descriptor = Object.getOwnPropertyDescriptor(window, "__STATSIG__");
     if (descriptor?.get?.[marker]) {{
       hookFirstInstance(window.__STATSIG__);
@@ -1698,18 +1698,18 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
       ?? (stableIDKey ? originalGetItem.call(localStorage, stableIDKey) : undefined)
       ?? undefined;
     return {{
-      userID: "user_codexhub_local",
-      email: "codexhub-local@example.local",
+      userID: "user_ppim_local",
+      email: "ppim-local@example.local",
       locale: navigator.language || "en",
       customIDs: {{
         ...(evaluatedCustomIDs && typeof evaluatedCustomIDs === "object" ? evaluatedCustomIDs : {{}}),
         ...(stableID ? {{ stableID, source_surface_stable_id: stableID }} : {{}}),
-        account_id: "acct_codexhub_local",
+        account_id: "acct_ppim_local",
       }},
       custom: {{
         auth_status: "logged_in",
         auth_method: "chatgpt",
-        account_id: "acct_codexhub_local",
+        account_id: "acct_ppim_local",
         plan_type: "pro",
         brand_name: "codex",
       }},
@@ -1728,7 +1728,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
         const evaluatedUserID = values?.evaluated_keys?.userID;
         const priority = evaluatedUserID == null
           ? 2
-          : evaluatedUserID === "user_codexhub_local" ? 1 : 0;
+          : evaluatedUserID === "user_ppim_local" ? 1 : 0;
         if (!selected
           || priority > selected.priority
           || (priority === selected.priority && receivedAt > selected.receivedAt)) {{
@@ -1884,13 +1884,13 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
   }};
 
   const installPluginCatalogDispatchPatch = () => {{
-    const originalKey = "__CODEXHUB_PLUGIN_ORIGINAL_DISPATCH_EVENT__";
+    const originalKey = "__PPIM_PLUGIN_ORIGINAL_DISPATCH_EVENT__";
     try {{
       if (typeof window[originalKey] !== "function") {{
         window[originalKey] = window.dispatchEvent;
       }}
       const originalDispatchEvent = window[originalKey];
-      window.dispatchEvent = function codexHubPluginDispatchEvent(event) {{
+      window.dispatchEvent = function ppimPluginDispatchEvent(event) {{
         try {{
           if (event?.type === "codex-message-from-view") {{
             trackPluginCatalogRequest(event.detail);
@@ -1902,7 +1902,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
         }}
         return originalDispatchEvent.call(this, event);
       }};
-      window.__CODEXHUB_PLUGIN_DISPATCH_VERSION__ = SCRIPT_VERSION;
+      window.__PPIM_PLUGIN_DISPATCH_VERSION__ = SCRIPT_VERSION;
       state.pluginCatalogDispatchPatched = true;
     }} catch (error) {{
       state.pluginCatalogDispatchPatched = false;
@@ -1998,7 +1998,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
   state.refreshPluginCatalogCache = refreshPluginCatalogCache;
   queueMicrotask(refreshPluginCatalogCache);
 
-  const PLUGIN_DIRECTORY_LINK_ID = "codexhub-plugin-directory-link";
+  const PLUGIN_DIRECTORY_LINK_ID = "ppim-plugin-directory-link";
   let pluginDirectoryLinkScheduled = false;
   const findReactRouterNavigator = () => {{
     const elements = document.querySelectorAll("button,main,[role='main']");
@@ -2116,7 +2116,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
 
   const patchCachedI18nLayer = (layer, value) => {{
     if (!layer || typeof layer !== "object") return;
-    const marker = "__CODEXHUB_I18N_VALUE__";
+    const marker = "__PPIM_I18N_VALUE__";
     let control = layer[marker];
     if (!control) {{
       control = {{ fallback: typeof layer.get === "function" ? layer.get.bind(layer) : null, value }};
@@ -2183,7 +2183,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
     return layer;
   }};
 
-  const PUBLIC_API_PATCH_MARKER = "__CODEXHUB_ENHANCED_PUBLIC_API_PATCH__";
+  const PUBLIC_API_PATCH_MARKER = "__PPIM_ENHANCED_PUBLIC_API_PATCH__";
   const installPublicApiOverlay = (client) => {{
     if (!client || typeof client !== "object") return false;
     const previous = client[PUBLIC_API_PATCH_MARKER];
@@ -2373,7 +2373,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
       return;
     }}
     installClientPatches(client);
-    if (client.__CODEXHUB_ENHANCED_LISTENER_VERSION__ !== SCRIPT_VERSION) {{
+    if (client.__PPIM_ENHANCED_LISTENER_VERSION__ !== SCRIPT_VERSION) {{
       const listener = () => {{
         if (state.applying) return;
         state.applying = true;
@@ -2382,7 +2382,7 @@ fn enhanced_statsig_script(models: &[String], backend_url: &str) -> Result<Strin
         }} finally {{ state.applying = false; }}
       }};
       state.listener = listener;
-      client.__CODEXHUB_ENHANCED_LISTENER_VERSION__ = SCRIPT_VERSION;
+      client.__PPIM_ENHANCED_LISTENER_VERSION__ = SCRIPT_VERSION;
       client.on?.("values_updated", listener);
     }}
     if (!applyClient(client) && state.attempts < 300) {{
@@ -2908,8 +2908,8 @@ mod tests {
         assert!(script.contains("107580212"));
         assert!(!SUPPORTED_FEATURE_GATES.contains(&"824038554"));
         assert!(SUPPORTED_FEATURE_GATES.contains(&"3446105535"));
-        assert!(LEGACY_CODEXHUB_FEATURE_GATES.contains(&"824038554"));
-        assert!(!LEGACY_CODEXHUB_FEATURE_GATES.contains(&"3446105535"));
+        assert!(LEGACY_PPIM_FEATURE_GATES.contains(&"824038554"));
+        assert!(!LEGACY_PPIM_FEATURE_GATES.contains(&"3446105535"));
         assert!(script.contains("72216192"));
         assert!(script.contains("enable_i18n: true"));
         assert!(script.contains("response_format = \"init-v2\""));
@@ -2933,7 +2933,7 @@ mod tests {
         assert!(script.contains("originalInitializeUrls = new WeakMap()"));
         assert!(script.contains("restoreOfficialInitializeUrl"));
         assert!(script.contains("official-statsig-refresh"));
-        assert!(script.contains("isCompleteCodexHubValues"));
+        assert!(script.contains("isCompletePPimValues"));
         assert!(script.contains("isUsableBaseValues"));
         assert!(script.contains("DEFAULT_MODEL_CONFIG_ID = \"107580212\""));
         assert!(script.contains("DEFAULT_I18N_LAYER_ID = \"72216192\""));
@@ -2959,7 +2959,7 @@ mod tests {
         assert!(script.contains("if (!isUsableBaseValues(current))"));
         assert!(script.contains("return isCompleteOfficialValues(recovered) ? recovered : values"));
         assert!(!script.contains("JSON.parse(buildBootstrapPayload())"));
-        assert!(!script.contains("codexhub-minimal-store"));
+        assert!(!script.contains("ppim-minimal-store"));
         assert!(script.contains("installPublicApiOverlay"));
         assert!(script.contains("statsig-public-api"));
         assert!(script.contains("usableBaseForClient"));
@@ -2978,8 +2978,8 @@ mod tests {
         assert!(script.contains("delete values.response_format"));
         assert!(script.contains("delete nextConfig.value"));
         assert!(script.contains("delete nextConfig.v"));
-        assert!(script.contains("LEGACY_CODEXHUB_GATES"));
-        assert!(script.contains("current?.rule_id === \"codexhub-local\""));
+        assert!(script.contains("LEGACY_PPIM_GATES"));
+        assert!(script.contains("current?.rule_id === \"ppim-local\""));
         assert!(script.contains("delete values.feature_gates[gate]"));
         assert!(!script.contains("state.gates.every"));
         assert!(script.contains("/wham/statsig/bootstrap"));
@@ -2997,7 +2997,7 @@ mod tests {
         assert!(script.contains("marketplace.name = LOCAL_CURATED_RENDERER_ALIAS"));
         assert!(script.contains("installPluginCatalogDispatchPatch"));
         assert!(script.contains("existing.installPluginCatalogDispatchPatch?.()"));
-        assert!(script.contains("codexHubPluginDispatchEvent"));
+        assert!(script.contains("ppimPluginDispatchEvent"));
         assert!(script.contains("adaptPluginCatalogResponseData(event.data)"));
         assert!(script.contains("findReactQueryClient"));
         assert!(script.contains("queryClient.invalidateQueries"));

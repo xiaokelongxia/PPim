@@ -1,4 +1,5 @@
-﻿name: release-macos
+# Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
+name: release-macos
 
 on:
   workflow_dispatch:
@@ -75,7 +76,7 @@ jobs:
       - name: Build App Bundle
         run: |
           set -euo pipefail
-          APP_NAME="CodexHub"
+          APP_NAME="PPim"
           APP="target/dist/$APP_NAME.app"
           CONTENTS="$APP/Contents"
           MACOS="$CONTENTS/MacOS"
@@ -86,17 +87,17 @@ jobs:
 
           # Build wxWidgets as universal (arm64 + x86_64) and compile for native arch
           export WX_OSX_ARCHITECTURES="arm64;x86_64"
-          PATH="$(brew --prefix)/bin:$PATH" cargo build --release --features gui --bin codexhub --target aarch64-apple-darwin
+          PATH="$(brew --prefix)/bin:$PATH" cargo build --release --features gui --bin ppim --target aarch64-apple-darwin
 
           # Compile for Intel (wxWidgets libs are already fat, no rebuild needed)
-          PATH="$(brew --prefix)/bin:$PATH" cargo build --release --features gui --bin codexhub --target x86_64-apple-darwin
+          PATH="$(brew --prefix)/bin:$PATH" cargo build --release --features gui --bin ppim --target x86_64-apple-darwin
 
           # Create universal binary
           mkdir -p target/release
           lipo -create \
-            target/aarch64-apple-darwin/release/codexhub \
-            target/x86_64-apple-darwin/release/codexhub \
-            -output target/release/codexhub
+            target/aarch64-apple-darwin/release/ppim \
+            target/x86_64-apple-darwin/release/ppim \
+            -output target/release/ppim
 
           CARGO_VERSION="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
           if [ -z "$CARGO_VERSION" ]; then
@@ -114,8 +115,8 @@ jobs:
           fi
           {
             echo "APP_VERSION=$APP_VERSION"
-            echo "MACOS_DMG_NAME=CodexHub-$APP_VERSION-macos-$MACOS_FILE_SLUG.dmg"
-            echo "MACOS_APP_ZIP_NAME=CodexHub-$APP_VERSION-macos-$MACOS_FILE_SLUG.app.zip"
+            echo "MACOS_DMG_NAME=PPim-$APP_VERSION-macos-$MACOS_FILE_SLUG.dmg"
+            echo "MACOS_APP_ZIP_NAME=PPim-$APP_VERSION-macos-$MACOS_FILE_SLUG.app.zip"
           } >> "$GITHUB_ENV"
 
           rm -rf "$APP"
@@ -124,8 +125,9 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${CARGO_VERSION%%[-+]*}" "$CONTENTS/Info.plist"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${GITHUB_RUN_NUMBER:-1}" "$CONTENTS/Info.plist"
           cp "packaging/macos/AppIcon.icns" "$RESOURCES/AppIcon.icns"
+          cp LICENSE NOTICE "$RESOURCES/"
           cp packaging/brand/*.png "$RESOURCES/brand/"
-          cp "target/release/codexhub" "$MACOS/$APP_NAME"
+          cp "target/release/ppim" "$MACOS/$APP_NAME"
           chmod +x "$MACOS/$APP_NAME"
 
       - name: Sign And Notarize
@@ -141,11 +143,11 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
         run: |
           set -euo pipefail
-          APP="target/dist/CodexHub.app"
-          DMG="target/dist/CodexHub.dmg"
+          APP="target/dist/PPim.app"
+          DMG="target/dist/PPim.dmg"
           DMG_STAGING="target/dist/dmg"
           ZIP="target/dist/${MACOS_APP_ZIP_NAME}"
-          NOTARY_ZIP="target/dist/CodexHub-notary.zip"
+          NOTARY_ZIP="target/dist/PPim-notary.zip"
           ENTITLEMENTS="packaging/macos/entitlements.plist"
 
           if [ -n "${APPLE_API_KEY_P8:-}" ]; then
@@ -250,7 +252,7 @@ jobs:
 
           rm -rf "$DMG_STAGING"
           mkdir -p "$DMG_STAGING"
-          ditto "$APP" "$DMG_STAGING/CodexHub.app"
+          ditto "$APP" "$DMG_STAGING/PPim.app"
           ln -s /Applications "$DMG_STAGING/Applications"
 
           # hdiutil can underestimate the destination filesystem size even
@@ -270,7 +272,7 @@ jobs:
           PY
           )"
           echo "Creating HFS+ DMG with ${DMG_SIZE_MB} MiB capacity."
-          hdiutil create -volname "CodexHub" -fs HFS+ -size "${DMG_SIZE_MB}m" \
+          hdiutil create -volname "PPim" -fs HFS+ -size "${DMG_SIZE_MB}m" \
             -srcfolder "$DMG_STAGING" -ov -format UDZO "$DMG"
           codesign --force --timestamp --sign "$APPLE_CODESIGN_IDENTITY" "$DMG"
           notary_submit "$DMG"
@@ -362,10 +364,10 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CodexHub-macOS-${{ matrix.file_slug }}
+          name: PPim-macOS-${{ matrix.file_slug }}
           path: |
-            target/dist/CodexHub-*-macos-${{ matrix.file_slug }}.dmg
-            target/dist/CodexHub-*-macos-${{ matrix.file_slug }}.app.zip
+            target/dist/PPim-*-macos-${{ matrix.file_slug }}.dmg
+            target/dist/PPim-*-macos-${{ matrix.file_slug }}.app.zip
             target/dist/${{ matrix.manifest_name }}
             target/dist/${{ matrix.intel_manifest_name }}
 
@@ -404,7 +406,7 @@ jobs:
           prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
           make_latest: ${{ contains(env.RELEASE_TAG, '-') && 'false' || 'true' }}
           files: |
-            target/dist/CodexHub-*-macos-${{ matrix.file_slug }}.dmg
-            target/dist/CodexHub-*-macos-${{ matrix.file_slug }}.app.zip
+            target/dist/PPim-*-macos-${{ matrix.file_slug }}.dmg
+            target/dist/PPim-*-macos-${{ matrix.file_slug }}.app.zip
             target/dist/${{ matrix.manifest_name }}
             target/dist/${{ matrix.intel_manifest_name }}

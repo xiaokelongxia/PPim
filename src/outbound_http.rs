@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     env,
     net::IpAddr,
@@ -23,7 +24,7 @@ pub fn init(config: &OutboundProxyConfig, local_port: Option<u16>) -> Result<()>
     }
 
     tracing::info!(
-        target: "codexhub::network",
+        target: "ppim::network",
         mode = ?config.mode,
         proxy = %masked_proxy_url(config),
         "outbound HTTP client initialized"
@@ -73,9 +74,9 @@ pub fn apply_async_proxy(
         OutboundProxyMode::System => {
             if local_port.is_some_and(system_proxy_points_to_local_server) {
                 tracing::warn!(
-                    target: "codexhub::network",
+                    target: "ppim::network",
                     local_port,
-                    "system proxy points to CodexHub; disabling it to avoid proxy recursion"
+                    "system proxy points to PPim; disabling it to avoid proxy recursion"
                 );
                 Ok(builder.no_proxy())
             } else {
@@ -135,7 +136,7 @@ fn reject_local_proxy_recursion(
 ) -> Result<()> {
     if local_port.is_some_and(|port| proxy_points_to_loopback_port(config.url.trim(), port)) {
         return Err(anyhow!(
-            "custom outbound proxy points to CodexHub's own local port"
+            "custom outbound proxy points to PPim's own local port"
         ));
     }
     Ok(())
@@ -238,7 +239,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_custom_proxy_pointing_to_codexhub() {
+    fn rejects_custom_proxy_pointing_to_ppim() {
         assert!(
             validate_for_local_port(
                 &OutboundProxyConfig {
@@ -252,7 +253,7 @@ mod tests {
     }
 
     #[test]
-    fn loopback_detection_requires_the_codexhub_port() {
+    fn loopback_detection_requires_the_ppim_port() {
         assert!(proxy_points_to_loopback_port("http://127.0.0.1:3847", 3847));
         assert!(proxy_points_to_loopback_port(
             "socks5://localhost:3847",

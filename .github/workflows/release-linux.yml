@@ -1,4 +1,5 @@
-﻿name: release-linux
+# Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
+name: release-linux
 
 on:
   workflow_dispatch:
@@ -58,29 +59,29 @@ jobs:
       - name: Build Release
         run: |
           set -euo pipefail
-          cargo build --release --features gui --bin codexhub
-          strip target/release/codexhub
+          cargo build --release --features gui --bin ppim
+          strip target/release/ppim
 
       - name: Package Tarball
         run: |
           set -euo pipefail
           DIST_ROOT="target/dist"
-          PACKAGE_DIR="$DIST_ROOT/CodexHub Linux x86_64"
+          PACKAGE_DIR="$DIST_ROOT/PPim Linux x86_64"
           rm -rf "$DIST_ROOT"
           mkdir -p \
             "$PACKAGE_DIR/bin" \
             "$PACKAGE_DIR/share/applications" \
             "$PACKAGE_DIR/share/icons/hicolor/256x256/apps"
 
-          cp target/release/codexhub "$PACKAGE_DIR/bin/codexhub"
-          cp packaging/linux/codexhub.desktop "$PACKAGE_DIR/share/applications/codexhub.desktop"
-          cp packaging/icons/dolphin-rounded-256.png "$PACKAGE_DIR/share/icons/hicolor/256x256/apps/codexhub.png"
-          cp README.md README.en.md "$PACKAGE_DIR/"
+          cp target/release/ppim "$PACKAGE_DIR/bin/ppim"
+          cp packaging/linux/ppim.desktop "$PACKAGE_DIR/share/applications/ppim.desktop"
+          cp packaging/icons/dolphin-rounded-256.png "$PACKAGE_DIR/share/icons/hicolor/256x256/apps/ppim.png"
+          cp README.md README.en.md LICENSE NOTICE "$PACKAGE_DIR/"
           if [ -f config.example.toml ]; then
             cp config.example.toml "$PACKAGE_DIR/"
           fi
 
-          tar -C "$DIST_ROOT" -czf "$DIST_ROOT/CodexHub.Linux.x86_64.tar.gz" "CodexHub Linux x86_64"
+          tar -C "$DIST_ROOT" -czf "$DIST_ROOT/PPim.Linux.x86_64.tar.gz" "PPim Linux x86_64"
 
       - name: Build AppImage
         env:
@@ -95,10 +96,12 @@ jobs:
             "$APPDIR/usr/share/applications" \
             "$APPDIR/usr/share/icons/hicolor/256x256/apps"
 
-          cp target/release/codexhub "$APPDIR/usr/bin/codexhub"
-          cp packaging/linux/codexhub.desktop "$APPDIR/usr/share/applications/codexhub.desktop"
-          cp packaging/icons/dolphin-rounded-256.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/codexhub.png"
-          desktop-file-validate "$APPDIR/usr/share/applications/codexhub.desktop"
+          cp target/release/ppim "$APPDIR/usr/bin/ppim"
+          cp packaging/linux/ppim.desktop "$APPDIR/usr/share/applications/ppim.desktop"
+          cp packaging/icons/dolphin-rounded-256.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/ppim.png"
+          mkdir -p "$APPDIR/usr/share/doc/ppim"
+          cp LICENSE NOTICE "$APPDIR/usr/share/doc/ppim/"
+          desktop-file-validate "$APPDIR/usr/share/applications/ppim.desktop"
 
           wget -q "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage"
           wget -q "https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh"
@@ -107,16 +110,16 @@ jobs:
           export LINUXDEPLOY_OUTPUT_VERSION="${VERSION#v}"
           ./linuxdeploy-x86_64.AppImage \
             --appdir "$APPDIR" \
-            --executable "$APPDIR/usr/bin/codexhub" \
-            --desktop-file "$APPDIR/usr/share/applications/codexhub.desktop" \
-            --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/codexhub.png" \
+            --executable "$APPDIR/usr/bin/ppim" \
+            --desktop-file "$APPDIR/usr/share/applications/ppim.desktop" \
+            --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/ppim.png" \
             --plugin gtk \
             --output appimage
 
           rm -f linuxdeploy-x86_64.AppImage linuxdeploy-plugin-gtk.sh
           APPIMAGE="$(find . -maxdepth 1 -name '*.AppImage' -print -quit)"
           test -n "$APPIMAGE"
-          mv "$APPIMAGE" "$DIST_ROOT/CodexHub.Linux.x86_64.AppImage"
+          mv "$APPIMAGE" "$DIST_ROOT/PPim.Linux.x86_64.AppImage"
 
       - name: Write Linux Update Metadata
         if: startsWith(github.ref, 'refs/tags/')
@@ -133,8 +136,8 @@ jobs:
           from urllib.parse import quote
 
           dist = Path("target/dist")
-          appimage = dist / "CodexHub.Linux.x86_64.AppImage"
-          tarball = dist / "CodexHub.Linux.x86_64.tar.gz"
+          appimage = dist / "PPim.Linux.x86_64.AppImage"
+          tarball = dist / "PPim.Linux.x86_64.tar.gz"
           release_tag = os.environ["RELEASE_TAG"]
           repository = os.environ["RELEASE_REPOSITORY"]
           release_url = f"https://github.com/{repository}/releases/tag/{release_tag}"
@@ -176,10 +179,10 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CodexHub-Linux
+          name: PPim-Linux
           path: |
-            target/dist/CodexHub.Linux.x86_64.AppImage
-            target/dist/CodexHub.Linux.x86_64.tar.gz
+            target/dist/PPim.Linux.x86_64.AppImage
+            target/dist/PPim.Linux.x86_64.tar.gz
             target/dist/latest-linux.json
 
       - name: Publish GitHub Release
@@ -193,6 +196,6 @@ jobs:
           # platform-specific update manifest is available.
           make_latest: false
           files: |
-            target/dist/CodexHub.Linux.x86_64.AppImage
-            target/dist/CodexHub.Linux.x86_64.tar.gz
+            target/dist/PPim.Linux.x86_64.AppImage
+            target/dist/PPim.Linux.x86_64.tar.gz
             target/dist/latest-linux.json

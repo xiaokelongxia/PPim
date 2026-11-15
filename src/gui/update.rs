@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     cell::RefCell,
     collections::BTreeMap,
@@ -241,7 +242,7 @@ fn write_update_check_diagnostics(elapsed: std::time::Duration, error: &str) {
     }
     // Keep only the latest failure; the existing diagnostic export includes this log.
     let _ = fs::write(
-        log_dir.join("codexhub-update.log"),
+        log_dir.join("ppim-update.log"),
         format!(
             "[ts_ms={}] [update] event=check_failed version={} elapsed_ms={} proxy_mode={:?} proxy={}\n{}\n",
             crate::types::now_ms(),
@@ -303,7 +304,7 @@ fn fetch_update_manifest(
 fn fetch_update_text(text: GuiText, client: &Client, url: &str) -> Result<String, String> {
     let response = client
         .get(url)
-        .header("User-Agent", "codexhub")
+        .header("User-Agent", "ppim")
         .header("Accept", "application/json")
         .send()
         .map_err(|err| {
@@ -614,7 +615,7 @@ fn download_update(
     .map_err(|err| text.update_client_failed(&update_error_details(&err)))?;
     let mut response = client
         .get(url)
-        .header("User-Agent", "codexhub")
+        .header("User-Agent", "ppim")
         .send()
         .map_err(|err| text.update_download_failed(url, &update_error_details(&err)))?;
     let status = response.status();
@@ -701,34 +702,32 @@ fn update_download_path(url: &str, asset_type: Option<&str>) -> Result<PathBuf, 
             _ => ch,
         })
         .collect::<String>();
-    Ok(std::env::temp_dir()
-        .join("CodexHubUpdates")
-        .join(safe_filename))
+    Ok(std::env::temp_dir().join("PPimUpdates").join(safe_filename))
 }
 
 fn default_update_filename(asset_type: Option<&str>) -> &'static str {
     match asset_type.unwrap_or_default().to_ascii_lowercase().as_str() {
-        "msi" => "CodexHub-update.msi",
-        "dmg" => "CodexHub-update.dmg",
-        "app-zip" => "CodexHub-update.app.zip",
-        "zip" => "CodexHub-update.zip",
+        "msi" => "PPim-update.msi",
+        "dmg" => "PPim-update.dmg",
+        "app-zip" => "PPim-update.app.zip",
+        "zip" => "PPim-update.zip",
         _ => default_platform_update_filename(),
     }
 }
 
 #[cfg(target_os = "windows")]
 fn default_platform_update_filename() -> &'static str {
-    "CodexHub-update.msi"
+    "PPim-update.msi"
 }
 
 #[cfg(target_os = "macos")]
 fn default_platform_update_filename() -> &'static str {
-    "CodexHub-update.dmg"
+    "PPim-update.dmg"
 }
 
 #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
 fn default_platform_update_filename() -> &'static str {
-    "CodexHub-update"
+    "PPim-update"
 }
 
 fn launch_downloaded_update(
@@ -1013,17 +1012,14 @@ mod update_tests {
         assert!(macos.contains("\"notes\": update_notes"));
         assert!(linux.contains("Path(\"UPDATE_NOTES.md\").read_text"));
         assert!(linux.contains("target/dist/latest-linux.json"));
-        for name in [
-            "CodexHub.Linux.x86_64.AppImage",
-            "CodexHub.Linux.x86_64.tar.gz",
-        ] {
+        for name in ["PPim.Linux.x86_64.AppImage", "PPim.Linux.x86_64.tar.gz"] {
             assert!(linux.contains(&format!("dist / \"{name}\"")));
             assert!(linux.contains(&format!("target/dist/{name}")));
-            assert!(!linux.contains(&name.replace("CodexHub.Linux.", "CodexHub Linux ")));
+            assert!(!linux.contains(&name.replace("PPim.Linux.", "PPim Linux ")));
         }
         assert!(windows.contains("make_latest: false"));
         assert!(linux.contains("make_latest: false"));
-        assert!(macos.contains("make_latest: ${{ contains(github.ref_name, '-')"));
+        assert!(macos.contains("make_latest: ${{ contains(env.RELEASE_TAG, '-')"));
         assert!(macos.contains("required=(latest-windows.json latest-linux.json)"));
         assert!(macos.contains("refusing to promote it to Latest"));
     }
@@ -1040,7 +1036,7 @@ mod update_tests {
         assets.insert(
             "macos-universal".to_string(),
             UpdateAsset {
-                url: Some("https://example.test/CodexHub.dmg".to_string()),
+                url: Some("https://example.test/PPim.dmg".to_string()),
                 sha256: None,
                 asset_type: Some("dmg".to_string()),
             },
@@ -1048,7 +1044,7 @@ mod update_tests {
         assets.insert(
             "macos-sparkle-universal".to_string(),
             UpdateAsset {
-                url: Some("https://example.test/CodexHub.app.zip".to_string()),
+                url: Some("https://example.test/PPim.app.zip".to_string()),
                 sha256: None,
                 asset_type: Some("app-zip".to_string()),
             },
@@ -1063,7 +1059,7 @@ mod update_tests {
             platform_download_for_platform(UpdatePlatform::Macos, &manifest)
                 .expect("macOS manifest download")
                 .url,
-            "https://example.test/CodexHub.dmg"
+            "https://example.test/PPim.dmg"
         );
     }
 
@@ -1092,7 +1088,7 @@ mod update_tests {
         assets.insert(
             "windows-x86_64".to_string(),
             UpdateAsset {
-                url: Some("https://example.test/CodexHub.msi".to_string()),
+                url: Some("https://example.test/PPim.msi".to_string()),
                 sha256: None,
                 asset_type: Some("msi".to_string()),
             },
@@ -1100,7 +1096,7 @@ mod update_tests {
         assets.insert(
             "linux-x86_64".to_string(),
             UpdateAsset {
-                url: Some("https://example.test/CodexHub.tar.gz".to_string()),
+                url: Some("https://example.test/PPim.tar.gz".to_string()),
                 sha256: None,
                 asset_type: Some("tar.gz".to_string()),
             },
@@ -1116,30 +1112,28 @@ mod update_tests {
             platform_download_for_platform(UpdatePlatform::Windows, &manifest)
                 .expect("windows download")
                 .url,
-            "https://example.test/CodexHub.msi"
+            "https://example.test/PPim.msi"
         );
         assert_eq!(
             platform_download_for_platform(UpdatePlatform::Linux, &manifest)
                 .expect("linux download")
                 .url,
-            "https://example.test/CodexHub.tar.gz"
+            "https://example.test/PPim.tar.gz"
         );
     }
 
     #[cfg(target_os = "windows")]
     #[test]
     fn windows_update_launcher_waits_for_current_process_before_msi() {
-        let script = windows_deferred_msi_script(
-            std::path::Path::new(r"C:\Temp\CodexHub Update's.msi"),
-            4242,
-        );
+        let script =
+            windows_deferred_msi_script(std::path::Path::new(r"C:\Temp\PPim Update's.msi"), 4242);
 
         let wait_index = script.find("WaitForExit").expect("wait for parent");
         let start_index = script.find("Start-Process").expect("start installer");
 
         assert!(wait_index < start_index);
         assert!(script.contains("Get-Process -Id 4242"));
-        assert!(script.contains("'C:\\Temp\\CodexHub Update''s.msi'"));
+        assert!(script.contains("'C:\\Temp\\PPim Update''s.msi'"));
         assert!(script.contains("'msiexec.exe'"));
     }
 }

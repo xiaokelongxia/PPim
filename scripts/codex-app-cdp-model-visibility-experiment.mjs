@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 function parseArgs(argv) {
@@ -125,7 +126,7 @@ async function listCodexTargets(port) {
 }
 
 const experimentExpression = (mode) => `(async () => {
-  const STATE_KEY = "__CODEXHUB_MODEL_VISIBILITY_EXPERIMENT__";
+  const STATE_KEY = "__PPIM_MODEL_VISIBILITY_EXPERIMENT__";
   const CONFIG_ID = "107580212";
   const client = window.__STATSIG__?.firstInstance;
   if (!client) throw new Error("Statsig client is unavailable");
@@ -238,7 +239,7 @@ const experimentExpression = (mode) => `(async () => {
     instances,
     modelQueries,
     queryRefresh,
-    enhancedMode: window.__CODEXHUB_ENHANCED_MODE__ ?? null,
+    enhancedMode: window.__PPIM_ENHANCED_MODE__ ?? null,
     statsigNetwork: {
       sdkKey: client._sdkKey ?? null,
       options: {
@@ -322,7 +323,7 @@ const inspectOpenMenuExpression = `(() => ({
 }))()`;
 
 const statsigCacheBootstrapExpression = (forceCacheMiss) => `(() => {
-  const marker = "__CODEXHUB_STATSIG_CACHE_INTERCEPT__";
+  const marker = "__PPIM_STATSIG_CACHE_INTERCEPT__";
   if (window[marker]) return;
   const originalGetItem = Storage.prototype.getItem;
   const patchNode = (value, depth = 0) => {
@@ -356,7 +357,7 @@ const statsigCacheBootstrapExpression = (forceCacheMiss) => `(() => {
 })()`;
 
 const networkTraceBootstrapExpression = `(() => {
-  const marker = "__CODEXHUB_NETWORK_TRACE__";
+  const marker = "__PPIM_NETWORK_TRACE__";
   if (window[marker]) return;
   const entries = [];
   const record = (kind, value) => {
@@ -395,9 +396,9 @@ async function runOfflineStatsigReload(session, useLocalPayload) {
       headers: { "content-type": "application/json" },
       body: "{}",
     });
-    if (!response.ok) throw new Error(`CodexHub Statsig bootstrap returned HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`PPim Statsig bootstrap returned HTTP ${response.status}`);
     const envelope = await response.json();
-    if (typeof envelope.statsigPayload !== "string") throw new Error("CodexHub Statsig bootstrap payload is missing");
+    if (typeof envelope.statsigPayload !== "string") throw new Error("PPim Statsig bootstrap payload is missing");
     responseBody = envelope.statsigPayload;
   } else {
     const values = await session.evaluate("window.__STATSIG__?.firstInstance?._store?.getValues?.() ?? null");
@@ -446,8 +447,8 @@ async function runOfflineStatsigReload(session, useLocalPayload) {
           ready: document.readyState === "complete" && Boolean(client) &&
             Array.isArray(config?.available_models) && config.available_models.length > 0,
           readyState: document.readyState,
-          cacheInterceptInstalled: Boolean(window.__CODEXHUB_STATSIG_CACHE_INTERCEPT__),
-          cacheKeys: [...new Set(window.__CODEXHUB_STATSIG_CACHE_INTERCEPT__?.keys ?? [])],
+          cacheInterceptInstalled: Boolean(window.__PPIM_STATSIG_CACHE_INTERCEPT__),
+          cacheKeys: [...new Set(window.__PPIM_STATSIG_CACHE_INTERCEPT__?.keys ?? [])],
           storeSource: client?._store?.getSource?.() ?? null,
           useHiddenModels: config?.use_hidden_models ?? null,
           availableModels: config?.available_models ?? [],
@@ -501,8 +502,8 @@ async function runStatsigNetworkTrace(session) {
   }
 
   const rendererTrace = await session.evaluate(`(() => ({
-    entries: window.__CODEXHUB_NETWORK_TRACE__?.entries ?? [],
-    cacheKeys: [...new Set(window.__CODEXHUB_STATSIG_CACHE_INTERCEPT__?.keys ?? [])],
+    entries: window.__PPIM_NETWORK_TRACE__?.entries ?? [],
+    cacheKeys: [...new Set(window.__PPIM_STATSIG_CACHE_INTERCEPT__?.keys ?? [])],
     storeSource: window.__STATSIG__?.firstInstance?._store?.getSource?.() ?? null,
   }))()`);
   await session.send("Network.disable");

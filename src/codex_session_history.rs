@@ -1,4 +1,5 @@
-﻿use std::{
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
+use std::{
     collections::BTreeMap,
     fs::FileTimes,
     path::{Path, PathBuf},
@@ -292,7 +293,7 @@ fn read_migration_records(path: &Path) -> Result<BTreeMap<String, SessionProvide
 }
 
 fn migration_log_path(codex_home: &Path) -> PathBuf {
-    codexhub_app_support_dir()
+    ppim_app_support_dir()
         .join("codex-app")
         .join(codex_home_id(codex_home))
         .join(MIGRATION_LOG_FILE)
@@ -332,8 +333,8 @@ fn open_state_db_write(path: &Path) -> Result<Connection> {
     Ok(conn)
 }
 
-fn codexhub_app_support_dir() -> PathBuf {
-    if let Some(base) = std::env::var_os("CODEXHUB_HOME").map(PathBuf::from) {
+fn ppim_app_support_dir() -> PathBuf {
+    if let Some(base) = std::env::var_os("PPIM_HOME").map(PathBuf::from) {
         return base;
     }
     #[cfg(target_os = "windows")]
@@ -343,13 +344,13 @@ fn codexhub_app_support_dir() -> PathBuf {
             .map(PathBuf::from)
             .or_else(|| std::env::current_dir().ok())
             .unwrap_or_else(|| PathBuf::from("."))
-            .join("CodexHub")
+            .join("PPim")
     }
     #[cfg(not(target_os = "windows"))]
     {
         std::env::var_os("HOME")
             .map(PathBuf::from)
-            .map(|home| home.join("Library/Application Support/CodexHub"))
+            .map(|home| home.join("Library/Application Support/PPim"))
             .or_else(|| std::env::current_dir().ok())
             .unwrap_or_else(|| PathBuf::from("."))
     }
@@ -492,7 +493,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "codexhub-session-history-test-{}-{nanos}",
+            "ppim-session-history-test-{}-{nanos}",
             std::process::id()
         ));
         std::fs::create_dir_all(&dir).unwrap();

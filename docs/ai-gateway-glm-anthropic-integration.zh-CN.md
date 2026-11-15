@@ -1,10 +1,11 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # AI Gateway 智谱 Anthropic Messages 对接说明
 
 更新时间：2026-08-27
 
 状态：已落地首版。
 
-本文记录 `codexhub` AI Gateway 如何通过 Anthropic Messages 协议接入智谱普通 API 和 Coding Plan。两种套餐共用一个智谱入口，服务类型由渠道里的 Radio 选择决定。
+本文记录 `ppim` AI Gateway 如何通过 Anthropic Messages 协议接入智谱普通 API 和 Coding Plan。两种套餐共用一个智谱入口，服务类型由渠道里的 Radio 选择决定。
 
 相关文档：
 
@@ -96,7 +97,7 @@ https://api.z.ai/api/paas/v4/models
 
 ## 3. Cline 参考与取舍
 
-Cline 将普通 Z.AI 和 Coding Plan 建成两个 provider ID，并分别保存区域地址。CodexHub 采用一个“智谱 Anthropic（API / Coding Plan）”入口，再用二级 Radio 选择服务类型，因为两者的对话协议相同，差异主要在额度和模型目录。
+Cline 将普通 Z.AI 和 Coding Plan 建成两个 provider ID，并分别保存区域地址。PPim 采用一个“智谱 Anthropic（API / Coding Plan）”入口，再用二级 Radio 选择服务类型，因为两者的对话协议相同，差异主要在额度和模型目录。
 
 因此：
 

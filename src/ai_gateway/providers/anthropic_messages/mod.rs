@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 //! Anthropic Messages 出站 provider。
 
 use std::{
@@ -1424,12 +1425,12 @@ fn save_internal_upstream_sse(log_context: &Option<RequestLogContext>, raw_sse: 
     let mut text = if existing.is_empty() {
         raw_sse.to_string()
     } else {
-        format!("{existing}\n\n: [codexhub] internal anthropic SSE segment\n\n{raw_sse}")
+        format!("{existing}\n\n: [ppim] internal anthropic SSE segment\n\n{raw_sse}")
     };
     const INTERNAL_UPSTREAM_SSE_LOG_LIMIT_BYTES: usize = 512 * 1024;
     if text.len() > INTERNAL_UPSTREAM_SSE_LOG_LIMIT_BYTES {
         text.truncate(INTERNAL_UPSTREAM_SSE_LOG_LIMIT_BYTES);
-        text.push_str("\n\n: [codexhub] upstream SSE log truncated\n");
+        text.push_str("\n\n: [ppim] upstream SSE log truncated\n");
     }
     let update = RequestLogUpdate {
         upstream_response_sse: Some(text),

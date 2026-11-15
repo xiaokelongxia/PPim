@@ -1,8 +1,9 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # Kimi Responses 接入
 
 ## 范围与原因
 
-Kimi 原生提供 Responses API。CodexHub 只增加一个 Kimi 渠道，复用现有
+Kimi 原生提供 Responses API。PPim 只增加一个 Kimi 渠道，复用现有
 Responses 转发链路，不经过 Chat Completions 或 Anthropic Messages 转换。
 
 不区分按量 API、Coding Plan 或第三方服务，不通过域名识别套餐，不自动切换
@@ -46,7 +47,7 @@ Codex 可见的 `kimi-k3` 映射到 `k3`；网关不擅自改写模型 ID。
 6. 不宣称支持 OpenAI 的远程压缩、生图和 `/alpha/search` 接口。
 
 K3 模型配置参考用户提供的官方 `kimi-k3.json` 中 `k3` 条目，思考等级为
-`low/high/max`，支持文本和图片。CodexHub 使用 `kimi-k3` 作为可见模型 ID，
+`low/high/max`，支持文本和图片。PPim 使用 `kimi-k3` 作为可见模型 ID，
 并按产品要求将 `context_window` 和 `max_context_window` 都设为 `372000`，
 不使用官方的 1M 默认值，也不额外增加 `k3-256k` 可见模型。
 

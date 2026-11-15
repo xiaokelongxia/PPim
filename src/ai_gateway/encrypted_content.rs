@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
@@ -164,7 +165,7 @@ pub(crate) fn prepare_responses_request(
     scope: &EncryptedContentScope,
 ) -> EncryptedContentStats {
     // New Responses state is never scoped. Decode markers written by older
-    // CodexHub versions, while preserving all native unmarked state verbatim.
+    // PPim versions, while preserving all native unmarked state verbatim.
     prepare_input(value, scope, false, false)
 }
 

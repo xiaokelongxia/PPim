@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::collections::HashMap;
 
 use anyhow::{Context, Result, anyhow};
@@ -214,7 +215,7 @@ async fn run_websocket(state: SharedState, headers: HeaderMap, socket: WebSocket
         host.as_deref().unwrap_or_default()
     ));
     info!(
-        target: "codexhub::remote_control",
+        target: "ppim::remote_control",
         event = "remote_control_ws_open",
         connection_epoch,
         client_id,

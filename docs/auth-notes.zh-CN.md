@@ -1,10 +1,11 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # 认证说明
 
-这份文档记录 CodexHub 当前和 Codex App 的 auth 边界。
+这份文档记录 PPim 当前和 Codex App 的 auth 边界。
 
 ## 当前决策
 
-2026-09-24：默认 Provider 恢复 `requires_openai_auth=false`，并写入 `http_headers = { x-openai-actor-authorization = "codexhub-local" }`。`auth.json` 仍使用本地 ChatGPT-shaped token，认证类型保留 `chatgptAuthTokens`。优先保留本地远程控制、自定义模型、搜索和生图的接入路径，不切换到要求真实 ChatGPT 登录的方案；当前客户端上的完整联调仍待验证。
+2026-09-24：默认 Provider 恢复 `requires_openai_auth=false`，并写入 `http_headers = { x-openai-actor-authorization = "ppim-local" }`。`auth.json` 仍使用本地 ChatGPT-shaped token，认证类型保留 `chatgptAuthTokens`。优先保留本地远程控制、自定义模型、搜索和生图的接入路径，不切换到要求真实 ChatGPT 登录的方案；当前客户端上的完整联调仍待验证。
 
 ```json
 {
@@ -14,13 +15,13 @@
     "id_token": "<本地 ChatGPT-shaped JWT>",
     "access_token": "<本地 ChatGPT-shaped JWT>",
     "refresh_token": "",
-    "account_id": "acct_codexhub_local"
+    "account_id": "acct_ppim_local"
   },
   "last_refresh": "2026-06-29T00:00:00Z"
 }
 ```
 
-正常初始化不要切到纯 API key auth。新版本 Codex App 在纯 API key 模式下可以显示插件，但上游 remote-control 会在连接 CodexHub 之前拒绝 API key auth。
+正常初始化不要切到纯 API key auth。新版本 Codex App 在纯 API key 模式下可以显示插件，但上游 remote-control 会在连接 PPim 之前拒绝 API key auth。
 
 ### 当前组合与已知限制
 
@@ -42,7 +43,7 @@ Codex Core 接受 `chatgptAuthTokens`，但用户实际调用 Chrome 工具时�
 - `should_refresh_proactively()` 优先检查可解析的 access token `exp`。只有无法获取该过期时间时，才按 `last_refresh` 的 8 天间隔判断。
 - `chatgpt` 的 401 恢复路径仍可能主动刷新，不受长期 `exp` 完全保护。
 
-当前 `chatgptAuthTokens` 表示由外部管理 token，Codex 不按普通 `chatgpt` 的托管 OAuth 刷新流程维护它；这不等于免认证，也不代表所有接口都会接受本地凭证。CodexHub 保留现有 10 年有效期的本地 JWT，`refresh_token` 仍为空。上一轮本地 `chatgpt` 在迁移前仍有上述 401 刷新风险，不能声称刷新已被本地 backend 拦截。
+当前 `chatgptAuthTokens` 表示由外部管理 token，Codex 不按普通 `chatgpt` 的托管 OAuth 刷新流程维护它；这不等于免认证，也不代表所有接口都会接受本地凭证。PPim 保留现有 10 年有效期的本地 JWT，`refresh_token` 仍为空。上一轮本地 `chatgpt` 在迁移前仍有上述 401 刷新风险，不能声称刷新已被本地 backend 拦截。
 
 本次不写入系统级刷新地址覆盖变量，也不改上游真实 OAuth 渠道的刷新方式。已有本地 `/oauth/token` 是 remote-control step-up 的授权码交换接口，接收表单 `code`；它不是 Codex 使用 JSON `refresh_token` grant 的 OAuth 刷新实现，不能直接拿来替代官方刷新端点。
 
@@ -54,14 +55,14 @@ Codex Core 接受 `chatgptAuthTokens`，但用户实际调用 Chrome 工具时�
 
 本次核查对象是本机安装的 Windows 包 `OpenAI.Codex_26.928.3736.0`，包内 Chrome 插件版本 `26.928.31416`，浏览器原生运行时为 `0.0.27/20260927214556-b77d38801cca`。同时对照 `references/codex-main` 当前源码。这里的“新版”只指该安装版本，不代表已经验证后续所有版本。
 
-用户已确认增强启动和插件列表恢复。**插件可见性修复不等于 Chrome 身份认证修复。** 当前本地配置仍为 `chatgptAuthTokens`、CodexHub 本地账号、`requires_openai_auth=false`。核查只读取认证类型和凭证是否存在，没有导出 token。
+用户已确认增强启动和插件列表恢复。**插件可见性修复不等于 Chrome 身份认证修复。** 当前本地配置仍为 `chatgptAuthTokens`、PPim 本地账号、`requires_openai_auth=false`。核查只读取认证类型和凭证是否存在，没有导出 token。
 
 ### 当前链路
 
 1. 桌面 App 安装本地 Chrome 插件，同时在 Chromium 浏览器里安装 ChatGPT 扩展。
 2. 本地插件通过 `browser-client.mjs`、`browser-service.mjs` 和 `node_repl.exe` 工作；扩展通过 Native Messaging host `com.openai.codexextension` 与本机通信。浏览器内已登录的网站身份和 OpenAI 侧的调用者身份是不同概念。
 3. 原生运行时含 `CODEX_CLI_PATH`、`getAuthStatus`、`includeToken`、`refreshToken`、`authMethod`、`authToken` 等认证路径标识。
-4. 服务脚本会通过运行时 fetch 访问写死的 `https://chatgpt.com/backend-api/aura/identity`，并包含官方站点状态查询逻辑。这些地址不是从 CodexHub 的 `chatgpt_base_url` 拼接出来的。
+4. 服务脚本会通过运行时 fetch 访问写死的 `https://chatgpt.com/backend-api/aura/identity`，并包含官方站点状态查询逻辑。这些地址不是从 PPim 的 `chatgpt_base_url` 拼接出来的。
 
 ### 仍然存在的限制
 
@@ -80,25 +81,25 @@ Codex Core 接受 `chatgptAuthTokens`，但用户实际调用 Chrome 工具时�
 
 在找到可验证的接入点之前，不把 `requires_openai_auth=true`、修改本地 JWT 的认证类型或新增显示 gate 当作完整修复。即使让运行时接受某个类型，也不能据此认定本地生成的 token 获得了官方浏览器服务授权。
 
-官方使用说明：<https://developers.openai.com/zh-Hans/docs/chrome-extension>。说明中的安装流程用于区分“扩展连接”和“调用者认证”，不用于证明 CodexHub 本地认证已被官方支持。
+官方使用说明：<https://developers.openai.com/zh-Hans/docs/chrome-extension>。说明中的安装流程用于区分“扩展连接”和“调用者认证”，不用于证明 PPim 本地认证已被官方支持。
 
 ## 配置注入
 
-`codexhub configure-codex-app` 会写入：
+`ppim configure-codex-app` 会写入：
 
 - `chatgpt_base_url = "http://127.0.0.1:3847/backend-api"`，用于本地 backend fallback 接口。
 - 默认 `ai-gateway` provider，地址是 `http://127.0.0.1:3847/ai-gateway/v1`。
 - `requires_openai_auth=false` 和本地 Actor Authorization header；仍保留 `supports_standalone_web_search=true`、独立搜索 feature 和模型目录发现配置。更新时恢复 Actor header，保留其他 headers。
-- `experimental_bearer_token = "dummy-token"`，所以模型请求仍然通过 provider 走 CodexHub。
+- `experimental_bearer_token = "dummy-token"`，所以模型请求仍然通过 provider 走 PPim。
 - 如果本地存在 cached curated catalog，则写入本地 `openai-curated` marketplace。
 - 清理历史插件阻断项，例如 `plugins = false`、`computer_use = false`；仍保留 `apps=false`，不启用尚未实现的官方 Apps/Connectors 后端。
-- 清理旧版 CodexHub 生成的 bundled remote plugin 状态。
+- 清理旧版 PPim 生成的 bundled remote plugin 状态。
 
-CodexHub 不通过 remote `list` 或 `installed` fallback 发布 `openai-bundled` 插件。包括 `computer-use` 在内的 bundled 插件必须来自 Codex App 自己的本地 `openai-bundled` marketplace。
+PPim 不通过 remote `list` 或 `installed` fallback 发布 `openai-bundled` 插件。包括 `computer-use` 在内的 bundled 插件必须来自 Codex App 自己的本地 `openai-bundled` marketplace。
 
 ## 历史兼容
 
-某个未发布的中间版本曾经写过不带 `auth_mode` 的 `OPENAI_API_KEY = "codexhub-dummy-key"`。当前代码只把这种形态作为卸载/清理时的旧 CodexHub-managed auth 识别对象；它不是目标 auth 形态。
+某个未发布的中间版本曾经写过不带 `auth_mode` 的 `OPENAI_API_KEY = "ppim-dummy-key"`。当前代码只把这种形态作为卸载/清理时的旧 PPim-managed auth 识别对象；它不是目标 auth 形态。
 
 本地 `/backend-api/ps/plugins/*` fallback 继续保持窄范围：
 

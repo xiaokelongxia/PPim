@@ -1,12 +1,13 @@
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # Codex App 快速启动与 Statsig 兼容说明
 
 > 状态：`localhost:8000` 快速启动方案已于 2026-07-16 废弃。本文后续内容仅保留为历史协议记录。
 >
-> 当前 CodexHub 默认设置 `CODEX_API_BASE_URL=http://127.0.0.1:3847/api`，在 3847 主服务上复用旧 dev API 的轻量协议语义，不再提供 8000 listener，也不再显示快速启动开关。需要同步 Codex App 前端模型列表时，用户从 Codex 接入页主动选择“增强模式启动 Codex App”。
+> 当前 PPim 默认设置 `CODEX_API_BASE_URL=http://127.0.0.1:3847/api`，在 3847 主服务上复用旧 dev API 的轻量协议语义，不再提供 8000 listener，也不再显示快速启动开关。需要同步 Codex App 前端模型列表时，用户从 Codex 接入页主动选择“增强模式启动 Codex App”。
 
 日期: 2026-07-02
 
-这份文档记录 CodexHub 开启 Codex App 快速启动时的后端切换原理、Statsig feature gate 的构造规则，以及 Codex App 升级后如何快速复查。
+这份文档记录 PPim 开启 Codex App 快速启动时的后端切换原理、Statsig feature gate 的构造规则，以及 Codex App 升级后如何快速复查。
 
 2026-07-19 的增强启动中文失效与冷启动 500 排查过程，见
 [Codex App 增强启动语言问题复盘](codex-app-enhanced-language-debugging-postmortem.zh-CN.md)。
@@ -26,13 +27,13 @@ CoCreateInstance(ApplicationActivationManager)
 IApplicationActivationManager::ActivateApplication
 ```
 
-激活目标固定为官方商店包 AUMID `OpenAI.Codex_2p2nqsd0c76g0!App`。CodexHub 不申请 Defender
+激活目标固定为官方商店包 AUMID `OpenAI.Codex_2p2nqsd0c76g0!App`。PPim 不申请 Defender
 排除项、不关闭实时保护，也不再为增强启动创建 PowerShell 进程。日志中的
 `event=windows_native_activation` 表示走了原生激活路径。
 
 Codex App 自身仍可能为了读取本机应用图标而启动 PowerShell；启动阶段还可能另外初始化 WSL/Hyper-V
-网络。这些行为不是 CodexHub 增强启动器创建的。判断来源时应对照父进程和 PowerShell Operational
-日志，而不是仅凭它出现在增强启动之后就归因于 CodexHub。
+网络。这些行为不是 PPim 增强启动器创建的。判断来源时应对照父进程和 PowerShell Operational
+日志，而不是仅凭它出现在增强启动之后就归因于 PPim。
 
 本机历史证据还需要区分两种不同事件：
 
@@ -42,10 +43,10 @@ Codex App 自身仍可能为了读取本机应用图标而启动 PowerShell；�
 - Defender `1116/1117` 才是实际检出和处置。本机命中过的 `ClickFix`、`PowhidSubExec` 都指向
   PowerShell 命令行行为，不是 `config.toml` 内容本身被判定为木马。
 
-CodexHub 现在会在原子写入 `config.toml`、`auth.json` 或其备份前比较完整字节；内容未变化时不再
+PPim 现在会在原子写入 `config.toml`、`auth.json` 或其备份前比较完整字节；内容未变化时不再
 替换文件，避免无意义地产生新文件版本、修改时间和安全扫描。Codex App 自己仍会在启动时通过
 `config/batchWrite` 更新它负责的 Node REPL / 插件配置，并可能以 `-ExecutionPolicy Bypass`、
-`-EncodedCommand`、`Add-Type` 组合解析本机应用图标；这部分属于官方 App 当前实现，CodexHub 不应
+`-EncodedCommand`、`Add-Type` 组合解析本机应用图标；这部分属于官方 App 当前实现，PPim 不应
 通过关闭 Defender、添加排除项或阻止配置写入来掩盖。
 
 ## 当前决策
@@ -56,14 +57,14 @@ CodexHub 现在会在原子写入 `config.toml`、`auth.json` 或其备份前比
 Statsig evaluation 缓存时，才在首个 Statsig client 的异步初始化之前使用 SDK 自己的
 `dataAdapter.setData()` 和 `initializeSync()` 快速启动；官方缓存中的 runtime、插件、浏览器和其他
 dynamic config 原样保留。找不到完整官方缓存时，不再用本地极简 payload 冒充官方配置，而是让
-Codex App 执行官方 `initializeAsync()`，初始化完成后再叠加 CodexHub 的局部覆盖。这样首次冷启动
+Codex App 执行官方 `initializeAsync()`，初始化完成后再叠加 PPim 的局部覆盖。这样首次冷启动
 可能恢复为官方网络速度，但不会为了提速静默丢失官方能力。该逻辑只作用于用户主动选择的增强模式，
 不改变普通启动、CLI 或 VS Code 插件。
 
-快速启动不是要完整模拟官方后端。CodexHub 只维护必要兼容层:
+快速启动不是要完整模拟官方后端。PPim 只维护必要兼容层:
 
 1. Codex App 能快速完成启动。
-2. CodexHub 需要的 remote-control 入口保持可见。
+2. PPim 需要的 remote-control 入口保持可见。
 3. bundled/local plugin 可见性不被错误 gate 关闭。
 4. i18n/bootstrap 这类基础配置不阻塞 UI。
 5. 恢复超长会话时按页加载历史，不在启动后台排空全部 turn。
@@ -74,7 +75,7 @@ Codex App 执行官方 `initializeAsync()`，初始化完成后再叠加 CodexHu
 2. referral、rate-limit credits、workspace messages 等官方运营类接口。
 3. Codex cloud environments 完整 CRUD。
 4. 官方 cloud task / worktree snapshot 上传链路。
-5. 手动 remote pair 接口 `/wham/remote/control/client/pair`。CodexHub 当前是本地默认接入 remote-control，不依赖这个官方配对流程。
+5. 手动 remote pair 接口 `/wham/remote/control/client/pair`。PPim 当前是本地默认接入 remote-control，不依赖这个官方配对流程。
 
 ## 后端切换原理
 
@@ -91,7 +92,7 @@ devApiBaseUrl  = http://localhost:8000/api
 2. 否则如果 `CODEX_API_ENDPOINT=localhost`，使用 `http://localhost:8000/api`。
 3. 否则使用 `https://chatgpt.com/backend-api`。
 
-CodexHub 快速启动开启时会设置:
+PPim 快速启动开启时会设置:
 
 ```text
 CODEX_API_ENDPOINT=localhost
@@ -105,7 +106,7 @@ CODEX_API_BASE_URL unset
 | 模式 | backend | 特点 |
 | --- | --- | --- |
 | 默认官方模式 | `https://chatgpt.com/backend-api` | 慢，但官方返回完整账号、Statsig、插件、远控配置 |
-| 快速启动模式 | `http://localhost:8000/api` | 快，但 CodexHub 必须本地构造必要后端契约 |
+| 快速启动模式 | `http://localhost:8000/api` | 快，但 PPim 必须本地构造必要后端契约 |
 
 这解释了一个历史现象: 不做快速启动时只是慢，但很多功能还能用；做快速启动后，任何缺失的本地 contract 都会让相关功能消失或降级。
 
@@ -140,11 +141,11 @@ POST /wham/statsig/bootstrap
 但是不能把所有 gate 全部设成 true。原因:
 
 1. 有些 gate 是官方灰度或付费能力。
-2. 有些 gate 打开后会触发 CodexHub 没实现的 `/wham/*` 或 `/aip/*` 路由。
+2. 有些 gate 打开后会触发 PPim 没实现的 `/wham/*` 或 `/aip/*` 路由。
 3. 有些 gate 是反向逻辑，true 反而关闭旧流程。
 4. 全量 true 会让 UI 进入“看似可用、实际后端不存在”的状态，问题更难定位。
 
-结论: 只打开 CodexHub 明确支持的 gate；未知 gate 默认 false 或不返回。
+结论: 只打开 PPim 明确支持的 gate；未知 gate 默认 false 或不返回。
 
 ## Statsig Payload 构造规则
 
@@ -153,7 +154,7 @@ feature gate 推荐统一构造成:
 ```json
 {
   "v": true,
-  "r": "codexhub-local",
+  "r": "ppim-local",
   "s": [],
   "i": "userID"
 }
@@ -164,7 +165,7 @@ feature gate 推荐统一构造成:
 | 字段 | 含义 |
 | --- | --- |
 | `v` | gate 值，true/false |
-| `r` | reason，标记为 CodexHub 本地构造 |
+| `r` | reason，标记为 PPim 本地构造 |
 | `s` | secondary exposures，当前置空 |
 | `i` | id type，保持前端兼容 |
 
@@ -174,8 +175,8 @@ dynamic config / layer config 推荐使用间接引用:
 {
   "dynamic_configs": {
     "107580212": {
-      "v": "codexhub_model_list_config",
-      "r": "codexhub-local",
+      "v": "ppim_model_list_config",
+      "r": "ppim-local",
       "s": [],
       "i": "userID",
       "ue": false,
@@ -183,7 +184,7 @@ dynamic config / layer config 推荐使用间接引用:
     }
   },
   "values": {
-    "codexhub_model_list_config": {}
+    "ppim_model_list_config": {}
   }
 }
 ```
@@ -197,23 +198,23 @@ dynamic config / layer config 推荐使用间接引用:
 ## 当前维护的 Gate
 
 以下结论基于 Codex App `26.721.4979.0` 的 renderer bundle 和官方
-`/v1/initialize` 响应重新审计。只有 CodexHub 当前产品能力确实依赖的 gate 才由本地设为 true；
-实验性启动优化和已经没有引用的 gate 只清理 CodexHub 旧注入，不覆盖官方值。
+`/v1/initialize` 响应重新审计。只有 PPim 当前产品能力确实依赖的 gate 才由本地设为 true；
+实验性启动优化和已经没有引用的 gate 只清理 PPim 旧注入，不覆盖官方值。
 
 | Gate ID | 建议值 | 作用 | 说明 |
 | --- | --- | --- | --- |
 | `1042620455` | true | remote-control / slingshot 入口 | 缺失会导致底部手机/远控入口消失 |
 | `4114442250` | true | `features.remote_connections` fallback | remote connection visibility 使用 |
-| `410065390` | true | external browser / Chrome 扩展入口 | 仅用于 CodexHub 当前提供的外部浏览器能力，不应再描述为通用 computer-use gate |
+| `410065390` | true | external browser / Chrome 扩展入口 | 仅用于 PPim 当前提供的外部浏览器能力，不应再描述为通用 computer-use gate |
 | `2296472986` | true | locked computer use | 与 `1042620455` 组合控制锁屏状态下的远控能力 |
-| `824038554` | 保留官方值 | 当前 renderer 零引用 | 已从本地 bootstrap 和强制注入中删除，并清理旧 `codexhub-local` 值 |
+| `824038554` | 保留官方值 | 当前 renderer 零引用 | 已从本地 bootstrap 和强制注入中删除，并清理旧 `ppim-local` 值 |
 | `3446105535` | true | `suppressResumeHistoryDrain` / paginated history | 已有分页历史会话依赖它恢复；关闭后 renderer 不发送读取请求，导致这些会话无法打开。代价是分页会话暂不支持 fork、编辑和 rollback |
-| `2055603567` | false 或不返回 | 官方 mobile setup / server pairing 流程 | 设为 true 会触发 `remoteControl/pairing/start`，在 CodexHub 当前本地 enrollment 模式下会报 `remote control pairing is unavailable until enrollment completes` |
+| `2055603567` | false 或不返回 | 官方 mobile setup / server pairing 流程 | 设为 true 会触发 `remoteControl/pairing/start`，在 PPim 当前本地 enrollment 模式下会报 `remote control pairing is unavailable until enrollment completes` |
 | `3936985709` | false 或不返回 | remote pair 分支反向 gate | 代码里存在 `!gate(3936985709)`；当前不依赖官方 pairing 流程，不要用它解决本地兼容问题 |
 
 ### 历史 14 个 gate 的完整清单
 
-旧版 CodexHub 曾把以下 14 项全部强制设为 true。Codex App `26.715.4045` 的 renderer bundle
+旧版 PPim 曾把以下 14 项全部强制设为 true。Codex App `26.715.4045` 的 renderer bundle
 已经可以确认前 13 项的用途；`824038554` 在当前安装包中已没有引用，只能保留旧版结论。
 
 | Gate ID | 已确认语义 | 当前处理 |
@@ -227,11 +228,11 @@ dynamic config / layer config 推荐使用间接引用:
 | `3245360288` | `OwlPrinting` | 保留官方值 |
 | `3646210497` | `OwlOpenAIGoLinks` | 保留官方值 |
 | `1186680773` | 模型列表和动态工具中的 Ultra reasoning effort | 当前不属于核心兼容目标，保留官方值 |
-| `1042620455` | remote-control / slingshot 入口 | CodexHub 强制 true |
-| `4114442250` | `features.remote_connections` fallback 和侧栏远程连接状态 | CodexHub 强制 true |
-| `824038554` | 旧版远控、移动端或 browser-use 相关 UI；当前 `26.721.4979.0` 已无引用 | 清理 CodexHub 旧值，保留官方值 |
-| `410065390` | external browser/computer-use、Chrome 扩展及移动端设置入口 | CodexHub 强制 true |
-| `2296472986` | 插件安装时的 remote-control / locked computer-use 判断 | CodexHub 强制 true |
+| `1042620455` | remote-control / slingshot 入口 | PPim 强制 true |
+| `4114442250` | `features.remote_connections` fallback 和侧栏远程连接状态 | PPim 强制 true |
+| `824038554` | 旧版远控、移动端或 browser-use 相关 UI；当前 `26.721.4979.0` 已无引用 | 清理 PPim 旧值，保留官方值 |
+| `410065390` | external browser/computer-use、Chrome 扩展及移动端设置入口 | PPim 强制 true |
+| `2296472986` | 插件安装时的 remote-control / locked computer-use 判断 | PPim 强制 true |
 
 中文界面不属于这 14 个 feature gate。当前 renderer 读取的是 i18n layer `72216192`：
 
@@ -250,8 +251,8 @@ Codex App `26.715.4045` 的实际选择顺序是:
 3. `locale_source=FIRST_AVAILABLE` 时依次尝试 IDE locale、系统 locale。
 4. 默认 `IDE` 时使用 App 主进程 `locale-info` 返回的 `ideLocale`。
 
-其中 `locale-info` 由 App 主进程提供，CodexHub 的 `[desktop]` 之外的 GUI `language` 字段不会自动修改它。
-因此，CodexHub 自己显示中文，不代表 Codex App 一定显示中文；需要检查 Codex App 的
+其中 `locale-info` 由 App 主进程提供，PPim 的 `[desktop]` 之外的 GUI `language` 字段不会自动修改它。
+因此，PPim 自己显示中文，不代表 Codex App 一定显示中文；需要检查 Codex App 的
 `desktop.localeOverride` 是否为空或为 `zh-CN`。
 
 ### Statsig V1/V2 格式边界
@@ -262,10 +263,10 @@ Statsig SDK 会根据 `response_format` 选择容器。两种格式不能混写:
 {
   "response_format": "init-v2",
   "layer_configs": {
-    "72216192": { "v": "codexhub_i18n_layer_config" }
+    "72216192": { "v": "ppim_i18n_layer_config" }
   },
   "values": {
-    "codexhub_i18n_layer_config": {
+    "ppim_i18n_layer_config": {
       "enable_i18n": true,
       "locale_source": "FIRST_AVAILABLE"
     }
@@ -304,11 +305,11 @@ i18n layer。已挂载页面还需要处理 React Compiler 的 memo cache：当�
 `NoValues`，并且 `getValues()` 没有任何配置容器。增强脚本现在不会用一份本地极简对象替换这个状态：
 如果存在完整官方缓存，就以缓存为底座快速初始化；如果不存在，就保留官方 `initializeAsync()`，
 等待官方 evaluation 进入 store 后再做局部 overlay。增强报告中的
-`fast_initialize_source=official-network` 表示采用了后一条保守路径。这样 CodexHub 不会伪造一个
+`fast_initialize_source=official-network` 表示采用了后一条保守路径。这样 PPim 不会伪造一个
 缺少插件、runtime 或浏览器配置的“完整” Statsig 响应。
 
-增强启动升级后会清除这些 gate 中由旧版 CodexHub 写入且 `rule_id/r` 为
-`codexhub-local` 的值，但不会删除或改写官方 Statsig 返回的值。这样可以撤销旧注入副作用，同时保留
+增强启动升级后会清除这些 gate 中由旧版 PPim 写入且 `rule_id/r` 为
+`ppim-local` 的值，但不会删除或改写官方 Statsig 返回的值。这样可以撤销旧注入副作用，同时保留
 官方灰度配置。
 
 ## 超长会话恢复与 `tail_history`
@@ -328,15 +329,15 @@ Codex App `26.721.4979.0` 已具备分页读取和 app-server paginated fork 的
 仍会禁止 paginated task 的 fork、消息编辑和 rollback。实机回归确认，已经用 paginated 模式创建的
 任务不会因为 gate 关闭而自动转换为 legacy；关闭 gate 后，renderer 甚至不会发送 `thread/read`、
 `thread/resume` 或 `thread/turns/list`，导致这些任务无法打开。因此在官方提供迁移能力或拆分读写开关前，
-CodexHub 必须继续开启该 gate，优先保证已有会话可访问。
+PPim 必须继续开启该 gate，优先保证已有会话可访问。
 
 ## 语义结构与旧版兜底 ID
 
 | ID | 类型 | value key | 建议值 | 作用 |
 | --- | --- | --- | --- | --- |
-| `107580212` | dynamic config | `codexhub_model_list_config` | `{}` | 模型列表配置，空对象走默认 |
-| `2096615506` | layer config | `codexhub_primary_runtime_config` | `{}` | primary runtime 配置，空对象走默认 |
-| `72216192` | layer config | `codexhub_i18n_layer_config` | `{ "enable_i18n": true, "locale_source": "FIRST_AVAILABLE" }` | 开启 i18n layer |
+| `107580212` | dynamic config | `ppim_model_list_config` | `{}` | 模型列表配置，空对象走默认 |
+| `2096615506` | layer config | `ppim_primary_runtime_config` | `{}` | primary runtime 配置，空对象走默认 |
+| `72216192` | layer config | `ppim_i18n_layer_config` | `{ "enable_i18n": true, "locale_source": "FIRST_AVAILABLE" }` | 开启 i18n layer |
 
 增强模式不会把这两个业务配置 ID 当作永久协议。模型配置通过
 `available_models/use_hidden_models/default_model` 自动发现，语言层通过
@@ -433,7 +434,7 @@ layer_configs
 4. 是否是反向 gate。
 5. 打开后是否会触发未实现的官方后端接口。
 
-只有满足 CodexHub 支持范围的 gate 才设 true。
+只有满足 PPim 支持范围的 gate 才设 true。
 
 ### 4. 更新测试
 
@@ -467,7 +468,7 @@ layer_configs
 ## 维护原则
 
 1. Statsig 只补必要 gate，不做全量 true。
-2. 路由只补 CodexHub 实际需要的 contract。
-3. 不用 API key auth 规避问题，因为 API key 模式不支持 CodexHub 需要的 remote-control。
-4. 历史版本曾允许关闭快速启动并回到官方 backend；当前版本已改为默认直连 CodexHub 3847 backend API，不再提供开关。
+2. 路由只补 PPim 实际需要的 contract。
+3. 不用 API key auth 规避问题，因为 API key 模式不支持 PPim 需要的 remote-control。
+4. 历史版本曾允许关闭快速启动并回到官方 backend；当前版本已改为默认直连 PPim 3847 backend API，不再提供开关。
 5. Codex App 更新后先做自动能力探测；验证通过不改代码，验证失败才扫描 bundle，并且不根据旧 ID 盲目迁移。

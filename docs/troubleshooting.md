@@ -1,4 +1,5 @@
-﻿# Troubleshooting
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+# Troubleshooting
 
 ## Check The Daemon
 
@@ -35,8 +36,8 @@ Important fields:
 If `connected=false`, check the Codex App side:
 
 1. Codex App config contains `chatgpt_base_url = "http://127.0.0.1:3847/backend-api"`.
-2. Codex App auth is local `chatgptAuthTokens`, with `requires_openai_auth=false` and `x-openai-actor-authorization="codexhub-local"`, not API-key-only auth. Updating the configuration migrates the previous managed `chatgpt` format without replacing the original backup. The `true` experiment was reverted after `account/read` failed with `workspace routing discovery missing backend origin` and the App showed the login page. Enhanced startup still supplies model visibility; this is not a fix for Chrome authentication.
-3. The `codexhub daemon` process is running before remote control is enabled.
+2. Codex App auth is local `chatgptAuthTokens`, with `requires_openai_auth=false` and `x-openai-actor-authorization="ppim-local"`, not API-key-only auth. Updating the configuration migrates the previous managed `chatgpt` format without replacing the original backup. The `true` experiment was reverted after `account/read` failed with `workspace routing discovery missing backend origin` and the App showed the login page. Enhanced startup still supplies model visibility; this is not a fix for Chrome authentication.
+3. The `ppim daemon` process is running before remote control is enabled.
 4. Remote control is enabled in Codex App.
 
 ## API Key Auth Error
@@ -59,7 +60,7 @@ Use a local ChatGPT-shaped auth record:
     "id_token": "<local ChatGPT-shaped JWT>",
     "access_token": "<local ChatGPT-shaped JWT>",
     "refresh_token": "",
-    "account_id": "acct_codexhub_local"
+    "account_id": "acct_ppim_local"
   },
   "last_refresh": "2026-05-26T00:00:00Z"
 }
@@ -115,7 +116,7 @@ If clicking an old card says "please handle current approval first", the bridge 
 To disable bridge mode:
 
 ```powershell
-codexhub --config config.toml off
+ppim --config config.toml off
 ```
 
 ## Manual Protocol Debugging
@@ -123,7 +124,7 @@ codexhub --config config.toml off
 Use matching app-server and TUI ports:
 
 ```powershell
-codexhub --config config.toml daemon
+ppim --config config.toml daemon
 codex -c 'chatgpt_base_url="http://127.0.0.1:3847/backend-api"' app-server --listen ws://127.0.0.1:3849 --remote-control
 codex --remote ws://127.0.0.1:3849 -C D:\path\to\project
 ```
@@ -148,4 +149,4 @@ Warnings such as:
 Failed to create shell snapshot for powershell
 ```
 
-come from Codex shell snapshot support and are not caused by `codexhub`.
+come from Codex shell snapshot support and are not caused by `ppim`.

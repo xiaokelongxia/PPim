@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     fs::File,
     io::{Read, Seek, SeekFrom, Write},
@@ -36,7 +37,7 @@ pub fn export_connection_diagnostics(
     std::fs::create_dir_all(output_dir)
         .with_context(|| format!("failed to create {}", output_dir.display()))?;
     let path = output_dir.join(format!(
-        "codexhub-connection-diagnostics-{}.zip",
+        "ppim-connection-diagnostics-{}.zip",
         timestamp_for_filename()
     ));
     export_connection_diagnostics_to_path(input, &path)
@@ -118,7 +119,7 @@ pub fn connection_status_snapshot(path: &str, result: Result<Value, String>) -> 
 
 fn diagnostics_summary(input: &ConnectionDiagnosticsInput) -> Value {
     json!({
-        "kind": "codexhub_connection_diagnostics",
+        "kind": "ppim_connection_diagnostics",
         "exportedAtMs": timestamp_ms(),
         "appVersion": input.app_version,
         "baseUrl": input.base_url,
@@ -183,7 +184,7 @@ fn add_logs(zip: &mut ZipWriter<File>, options: SimpleFileOptions, log_dir: &Pat
         .flatten()
         .filter_map(|entry| {
             let path = entry.path();
-            if !is_codexhub_connection_log(&path) {
+            if !is_ppim_connection_log(&path) {
                 return None;
             }
             let metadata = entry.metadata().ok()?;
@@ -244,7 +245,7 @@ fn read_log_tail(path: &Path, len: u64) -> Result<String> {
     let contents = String::from_utf8_lossy(&bytes);
     if start > 0 {
         Ok(format!(
-            "[codexhub diagnostics] log truncated; showing last {} bytes of {} bytes\n{}",
+            "[ppim diagnostics] log truncated; showing last {} bytes of {} bytes\n{}",
             bytes.len(),
             len,
             contents
@@ -262,12 +263,12 @@ fn log_dir_for_state_path(state_path: &Path) -> PathBuf {
         .join("logs")
 }
 
-fn is_codexhub_connection_log(path: &Path) -> bool {
+fn is_ppim_connection_log(path: &Path) -> bool {
     path.file_name()
         .and_then(|value| value.to_str())
         .is_some_and(|name| {
             let lower = name.to_ascii_lowercase();
-            lower.starts_with("codexhub")
+            lower.starts_with("ppim")
                 && lower.contains(".log")
                 && !lower.contains("ai-gateway")
                 && !lower.contains("ai_gateway")
@@ -385,7 +386,7 @@ fn is_remote_control_diagnostic_line(line: &str) -> bool {
 }
 
 fn is_im_diagnostics_log_line(line: &str) -> bool {
-    let lower = line.to_ascii_lowercase().replace("codexhub-feishu", "");
+    let lower = line.to_ascii_lowercase().replace("ppim-feishu", "");
     [
         "@im.bot",
         "[feishu_",
@@ -480,7 +481,7 @@ fn redact_log_identifiers(line: &str) -> String {
     ]
     .iter()
     .fold(
-        redact_im_client_keys(&line.replace("codexhub-feishu", "<redacted>")),
+        redact_im_client_keys(&line.replace("ppim-feishu", "<redacted>")),
         |line, field| redact_key_value_field(&line, field),
     )
 }
@@ -576,7 +577,7 @@ fn is_sensitive_key(key: &str) -> bool {
 }
 
 fn redact_sensitive_string(value: &str) -> String {
-    if value.contains("@im.bot") || value == "codexhub-feishu" {
+    if value.contains("@im.bot") || value == "ppim-feishu" {
         "<redacted>".to_string()
     } else {
         value.to_string()
@@ -615,7 +616,7 @@ mod tests {
     #[test]
     fn connection_diagnostics_redacts_status_and_includes_only_connection_logs() {
         let unique = format!(
-            "codexhub-diagnostics-test-{}",
+            "ppim-diagnostics-test-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
@@ -625,30 +626,30 @@ mod tests {
         let logs = root.join("logs");
         std::fs::create_dir_all(&logs).expect("create logs dir");
         std::fs::write(
-            logs.join("codexhub-chain.log"),
+            logs.join("ppim-chain.log"),
             "connected\napi_key=sk-secret\nAuthorization: Bearer abc\n",
         )
         .expect("write chain log");
         std::fs::write(
-            logs.join("codexhub-daemon-startup.log"),
+            logs.join("ppim-daemon-startup.log"),
             "daemon failed before chain log\napi_key=sk-secret\n",
         )
         .expect("write daemon startup log");
         std::fs::write(
-            logs.join("codexhub-update.log"),
+            logs.join("ppim-update.log"),
             "[update] event=check_failed proxy_mode=System; caused by: connection refused\n",
         )
         .expect("write update log");
         std::fs::write(logs.join("ai-gateway-request-log.sqlite"), "do not include")
             .expect("write request log db");
-        std::fs::write(logs.join("codexhub-ai-gateway.log"), "do not include")
+        std::fs::write(logs.join("ppim-ai-gateway.log"), "do not include")
             .expect("write ai gateway log");
 
         let input = ConnectionDiagnosticsInput {
             app_version: "v0.test".to_string(),
             base_url: "http://127.0.0.1:3847".to_string(),
             config_path: root.join("config.toml"),
-            state_path: root.join("codexhub-state.json"),
+            state_path: root.join("ppim-state.json"),
             remote_status: Some(json!({
                 "connected": true,
                 "authToken": "secret",
@@ -659,7 +660,7 @@ mod tests {
             codex_app_status: Some(json!({
                 "configured": true,
                 "authPath": "/Users/alice/.codex/auth.json",
-                "provider": {"name": "CodexHub", "key": "sk-secret"}
+                "provider": {"name": "PPim", "key": "sk-secret"}
             })),
             service_status: Some(json!({"bind": "127.0.0.1:3847"})),
             dashboard: None,
@@ -676,9 +677,9 @@ mod tests {
         assert!(names.contains(&"summary.json".to_string()));
         assert!(names.contains(&"remote-control-status.json".to_string()));
         assert!(names.contains(&"codex-app-status.json".to_string()));
-        assert!(names.contains(&"logs/codexhub-chain.log".to_string()));
-        assert!(names.contains(&"logs/codexhub-daemon-startup.log".to_string()));
-        assert!(names.contains(&"logs/codexhub-update.log".to_string()));
+        assert!(names.contains(&"logs/ppim-chain.log".to_string()));
+        assert!(names.contains(&"logs/ppim-daemon-startup.log".to_string()));
+        assert!(names.contains(&"logs/ppim-update.log".to_string()));
         assert!(!names.iter().any(|name| name.contains("ai-gateway")));
 
         let mut remote = String::new();
@@ -693,7 +694,7 @@ mod tests {
 
         let mut log = String::new();
         archive
-            .by_name("logs/codexhub-chain.log")
+            .by_name("logs/ppim-chain.log")
             .unwrap()
             .read_to_string(&mut log)
             .unwrap();
@@ -705,7 +706,7 @@ mod tests {
 
         let mut startup_log = String::new();
         archive
-            .by_name("logs/codexhub-daemon-startup.log")
+            .by_name("logs/ppim-daemon-startup.log")
             .unwrap()
             .read_to_string(&mut startup_log)
             .unwrap();
@@ -719,7 +720,7 @@ mod tests {
     #[test]
     fn connection_diagnostics_excludes_im_runtime_status_and_logs() {
         let unique = format!(
-            "codexhub-diagnostics-im-filter-test-{}",
+            "ppim-diagnostics-im-filter-test-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
@@ -729,9 +730,9 @@ mod tests {
         let logs = root.join("logs");
         std::fs::create_dir_all(&logs).expect("create logs dir");
         std::fs::write(
-            logs.join("codexhub-chain.log"),
+            logs.join("ppim-chain.log"),
             [
-                "[remote_control] event=ws_open client_id=codexhub-feishu stream_id=stream-secret installation_id=install-secret source_kind=codex_app",
+                "[remote_control] event=ws_open client_id=ppim-feishu stream_id=stream-secret installation_id=install-secret source_kind=codex_app",
                 "[remote_control] event=request_send client_key=im:feishu:bf166bbba9dc50bf method=turn/start thread=thread-abc123",
                 "[event] level=warn kind=remote_control_request_timeout message=client_key=im:feishu:bf166bbba9dc50bf method=turn/start id=200069 timeout_secs=45",
                 "[wechat_api] event=request url=https://ilinkai.weixin.qq.com/ilink/bot/getupdates account=wechat-account",
@@ -747,13 +748,13 @@ mod tests {
             app_version: "v0.test".to_string(),
             base_url: "http://127.0.0.1:3847".to_string(),
             config_path: root.join("config.toml"),
-            state_path: root.join("codexhub-state.json"),
+            state_path: root.join("ppim-state.json"),
             remote_status: Some(json!({
                 "path": "/api/remote-control/status",
                 "ok": true,
                 "response": {
                     "connected": true,
-                    "clientId": "codexhub-feishu",
+                    "clientId": "ppim-feishu",
                     "activeConnectionId": "conn-secret",
                     "activeSourceKind": "codex_app",
                     "connections": [
@@ -798,7 +799,7 @@ mod tests {
         let summary = zip_entry_to_string(&mut archive, "summary.json");
         let remote = zip_entry_to_string(&mut archive, "remote-control-status.json");
         let service = zip_entry_to_string(&mut archive, "service-status.json");
-        let log = zip_entry_to_string(&mut archive, "logs/codexhub-chain.log");
+        let log = zip_entry_to_string(&mut archive, "logs/ppim-chain.log");
         let combined = format!("{summary}\n{remote}\n{service}\n{log}").to_ascii_lowercase();
 
         assert!(summary.contains("\"imRuntimeStateIncluded\": false"));
@@ -826,7 +827,7 @@ mod tests {
         assert!(!combined.contains("ilinkai.weixin"));
         assert!(!combined.contains("telegram"));
         assert!(!combined.contains("im_route"));
-        assert!(!combined.contains("codexhub-feishu"));
+        assert!(!combined.contains("ppim-feishu"));
         assert!(!combined.contains("stream-secret"));
         assert!(!combined.contains("install-secret"));
         assert!(!combined.contains("acct-secret"));
@@ -854,7 +855,7 @@ mod tests {
     #[test]
     fn connection_diagnostics_can_export_to_user_selected_zip_path() {
         let unique = format!(
-            "codexhub-diagnostics-selected-path-test-{}",
+            "ppim-diagnostics-selected-path-test-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
@@ -865,7 +866,7 @@ mod tests {
             app_version: "v0.test".to_string(),
             base_url: "http://127.0.0.1:3847".to_string(),
             config_path: root.join("config.toml"),
-            state_path: root.join("codexhub-state.json"),
+            state_path: root.join("ppim-state.json"),
             remote_status: Some(json!({"ok": true})),
             codex_app_status: None,
             service_status: None,
@@ -889,7 +890,7 @@ mod tests {
     #[test]
     fn connection_diagnostics_limits_log_count_and_exports_log_tail() {
         let unique = format!(
-            "codexhub-diagnostics-log-limit-test-{}",
+            "ppim-diagnostics-log-limit-test-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
@@ -899,10 +900,10 @@ mod tests {
         let logs = root.join("logs");
         std::fs::create_dir_all(&logs).expect("create logs dir");
         for index in 0..(MAX_LOG_FILES + 2) {
-            std::fs::write(logs.join(format!("codexhub-{index}.log")), "small log\n")
+            std::fs::write(logs.join(format!("ppim-{index}.log")), "small log\n")
                 .expect("write log");
         }
-        let large_log = logs.join("codexhub-chain.log");
+        let large_log = logs.join("ppim-chain.log");
         let large_contents = format!(
             "unique-head-marker\n{}tail-marker\nkey=secret\n",
             "padding\n".repeat((MAX_LOG_BYTES_PER_FILE as usize / 8) + 32)
@@ -913,7 +914,7 @@ mod tests {
             app_version: "v0.test".to_string(),
             base_url: "http://127.0.0.1:3847".to_string(),
             config_path: root.join("config.toml"),
-            state_path: root.join("codexhub-state.json"),
+            state_path: root.join("ppim-state.json"),
             remote_status: None,
             codex_app_status: None,
             service_status: None,
@@ -932,7 +933,7 @@ mod tests {
 
         let mut log = String::new();
         archive
-            .by_name("logs/codexhub-chain.log")
+            .by_name("logs/ppim-chain.log")
             .unwrap()
             .read_to_string(&mut log)
             .unwrap();

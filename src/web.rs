@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use axum::{
     Json, Router,
     body::Body,
@@ -191,7 +192,7 @@ async fn access_log(request: Request<Body>, next: Next) -> impl IntoResponse {
         elapsed_ms
     ));
     tracing::info!(
-        target: "codexhub::http",
+        target: "ppim::http",
         method = %method,
         path,
         status = status.as_u16(),

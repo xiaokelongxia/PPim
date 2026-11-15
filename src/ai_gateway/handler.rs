@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     io::{Cursor, Read},
     sync::atomic::{AtomicUsize, Ordering},
@@ -1336,7 +1337,7 @@ mod tests {
     #[test]
     fn initial_image_log_is_listed_with_redacted_headers() {
         let db_path = std::env::temp_dir().join(format!(
-            "codexhub-image-handler-log-test-{}.sqlite",
+            "ppim-image-handler-log-test-{}.sqlite",
             uuid::Uuid::new_v4()
         ));
         let store = RequestLogStore::new(db_path.clone());

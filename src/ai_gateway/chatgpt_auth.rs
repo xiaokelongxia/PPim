@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{
     collections::HashMap,
     io::Write,
@@ -43,18 +44,18 @@ pub fn manager() -> &'static AuthManager {
 }
 
 fn auth_directory() -> PathBuf {
-    if let Some(root) = std::env::var_os("CODEXHUB_HOME") {
+    if let Some(root) = std::env::var_os("PPIM_HOME") {
         return PathBuf::from(root).join("chatgpt-auth");
     }
     #[cfg(windows)]
     let root = std::env::var_os("LOCALAPPDATA")
         .or_else(|| std::env::var_os("APPDATA"))
         .map(PathBuf::from)
-        .map(|p| p.join("CodexHub"));
+        .map(|p| p.join("PPim"));
     #[cfg(target_os = "macos")]
     let root = std::env::var_os("HOME")
         .map(PathBuf::from)
-        .map(|p| p.join("Library/Application Support/CodexHub"));
+        .map(|p| p.join("Library/Application Support/PPim"));
     #[cfg(all(unix, not(target_os = "macos")))]
     let root = std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
@@ -63,7 +64,7 @@ fn auth_directory() -> PathBuf {
                 .map(PathBuf::from)
                 .map(|p| p.join(".local/share"))
         })
-        .map(|p| p.join("CodexHub"));
+        .map(|p| p.join("PPim"));
     root.unwrap_or_default().join("chatgpt-auth")
 }
 
@@ -603,7 +604,7 @@ async fn login_callback(
     if query.state.as_deref() != Some(state.session.state.as_str()) {
         return (
             StatusCode::BAD_REQUEST,
-            "Invalid login state. Return to CodexHub and start again.",
+            "Invalid login state. Return to PPim and start again.",
         )
             .into_response();
     }
@@ -647,9 +648,9 @@ async fn login_callback(
     }
     state.session.stop.notify_one();
     let message = if success {
-        "ChatGPT sign-in complete. You can close this page and return to CodexHub."
+        "ChatGPT sign-in complete. You can close this page and return to PPim."
     } else {
-        "ChatGPT sign-in failed. Return to CodexHub to retry."
+        "ChatGPT sign-in failed. Return to PPim to retry."
     };
     (
         [
@@ -657,7 +658,7 @@ async fn login_callback(
             ("referrer-policy", "no-referrer"),
         ],
         Html(format!(
-            "<!doctype html><meta charset=utf-8><title>CodexHub</title><p>{message}</p>"
+            "<!doctype html><meta charset=utf-8><title>PPim</title><p>{message}</p>"
         )),
     )
         .into_response()

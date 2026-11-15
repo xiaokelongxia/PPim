@@ -1,4 +1,5 @@
-﻿# AI Gateway 请求日志详情补丁说明
+<!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
+# AI Gateway 请求日志详情补丁说明
 
 更新时间：2026-09-20
 
@@ -262,17 +263,17 @@ vendor/wxdragon/rust/wxdragon/src/widgets/styledtextctrl.rs
 Windows release 构建命令：
 
 ```powershell
-cargo build --release --features gui --bin codexhub
+cargo build --release --features gui --bin ppim
 ```
 
 如果本地旧 exe 正在运行，Windows 会拒绝覆盖：
 
 ```text
-failed to remove file target\release\codexhub.exe
+failed to remove file target\release\ppim.exe
 拒绝访问。 (os error 5)
 ```
 
-测试阶段可以先结束 `codexhub` 进程后重试。
+测试阶段可以先结束 `ppim` 进程后重试。
 
 ## 验证记录
 
@@ -280,11 +281,11 @@ failed to remove file target\release\codexhub.exe
 
 ```powershell
 cargo fmt --check
-cargo test --bin codexhub
-cargo build --release --features gui --bin codexhub
+cargo test --bin ppim
+cargo build --release --features gui --bin ppim
 ```
 
-其中 `cargo test --bin codexhub` 通过 183 个测试。
+其中 `cargo test --bin ppim` 通过 183 个测试。
 
 ## 后续维护规则
 

@@ -1,5 +1,6 @@
+# Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 bind = "127.0.0.1:3847"
-statePath = "codexhub-state.json"
+statePath = "ppim-state.json"
 
 [feishu]
 enabled = true

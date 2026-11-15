@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::{net::SocketAddr, path::PathBuf};
 
 use anyhow::Context;
@@ -132,7 +133,7 @@ impl Default for AppConfig {
             outbound_proxy: OutboundProxyConfig::default(),
             language: None,
             theme: None,
-            state_path: PathBuf::from("codexhub-state.json"),
+            state_path: PathBuf::from("ppim-state.json"),
             logging: LoggingConfig::default(),
             feishu: FeishuConfig::default(),
             telegram: TelegramConfig::default(),

@@ -1,3 +1,4 @@
+// Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE.
 use std::time::Duration;
 
 use reqwest::blocking::Client;
@@ -63,9 +64,9 @@ impl ApiClient {
     pub(super) fn daemon_identity(&self) -> Result<DaemonIdentity, String> {
         let identity = self.get_quick::<DaemonIdentity>("/api/status")?;
         identity
-            .is_codexhub()
+            .is_ppim()
             .then_some(identity)
-            .ok_or_else(|| "local service identity does not match CodexHub".to_string())
+            .ok_or_else(|| "local service identity does not match PPim".to_string())
     }
 
     pub(super) fn get_quick_json(&self, path: &str) -> Result<Value, String> {
@@ -205,7 +206,7 @@ impl ApiClient {
         response.status().is_success()
             && response
                 .json::<DaemonIdentity>()
-                .is_ok_and(|identity| identity.is_codexhub())
+                .is_ok_and(|identity| identity.is_ppim())
     }
 
     pub(super) fn configure_codex_app(
