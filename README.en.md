@@ -61,7 +61,7 @@ For Codex App and the VS Code extension, the usual flow is: download the app -> 
 
 ### 1. Install
 
-Download the package for your platform from the [latest PPim release](https://github.com/xiaokelongxia/PPim/releases/latest):
+Visit the [PPim website](https://ppim.cc/) and download the package for your platform from the [website download center](https://ppim.cc/down/) or [GitHub Releases](https://github.com/xiaokelongxia/PPim/releases/latest):
 
 | Platform | File | Installation |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Download the package for your platform from the [latest PPim release](https://gi
 | Windows x64 portable | `PPim-v0.4.32-windows-x64.zip` | Extract and run PPim.exe |
 | Linux x86_64 | `PPim.Linux.x86_64.AppImage` | Run `chmod +x PPim.Linux.x86_64.AppImage`, then open it |
 
-The initial Windows packages do not have a publisher certificate. The macOS app is ad-hoc signed and is not Apple-notarized; opening it may require manual confirmation in system security settings. Download only from this repository. Checksums are included in the release's `latest-*.json` files.
+The initial Windows packages do not have a publisher certificate. The macOS app is ad-hoc signed and is not Apple-notarized; opening it may require manual confirmation in system security settings. Download from the official website or this repository. Checksums are available as `SHA256SUMS.txt` in the website download center and in the release's `latest-*.json` files.
 
 Find the PPToken introduction and website link in AI Gateway and Help → About PPim. Use the Help menu to check for updates. The app does not install startup items or start in the background automatically.
 

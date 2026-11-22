@@ -62,7 +62,7 @@ Codex App 和 VS Code 插件通常只需要：下载程序 -> 配置 AI Gateway 
 
 ### 1. 安装
 
-从 [PPim 最新版本](https://github.com/xiaokelongxia/PPim/releases/latest) 下载对应平台的安装包：
+访问 [PPim 官网](https://ppim.cc/)，从 [本站下载中心](https://ppim.cc/down/) 或 [GitHub Releases](https://github.com/xiaokelongxia/PPim/releases/latest) 下载对应平台的安装包：
 
 | 平台 | 下载文件 | 安装方式 |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ Codex App 和 VS Code 插件通常只需要：下载程序 -> 配置 AI Gateway 
 | Windows x64 便携版 | `PPim-v0.4.32-windows-x64.zip` | 解压并运行 PPim.exe |
 | Linux x86_64 | `PPim.Linux.x86_64.AppImage` | 执行 `chmod +x PPim.Linux.x86_64.AppImage` 后运行 |
 
-本次 Windows 包未使用发布者证书签名；macOS 包使用临时签名，未经过 Apple 公证，首次打开可能需要在系统安全设置中手动确认。请仅从本仓库下载，校验信息见发布页的 `latest-*.json`。
+本次 Windows 包未使用发布者证书签名；macOS 包使用临时签名，未经过 Apple 公证，首次打开可能需要在系统安全设置中手动确认。请从官网或本仓库下载，校验信息见官网下载中心的 `SHA256SUMS.txt` 或发布页的 `latest-*.json`。
 
 软件的 AI Gateway 页面和「帮助 → 关于 PPim」都提供 PPToken 介绍及官网链接。后续可在帮助菜单中手动检查更新。这个 App 不会安装开机启动项，也不会自动常驻后台。
 

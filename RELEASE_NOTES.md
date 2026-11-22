@@ -9,6 +9,8 @@
 
 ## 下载与安装
 
+[官网本地下载](https://ppim.cc/down/) · [GitHub 下载](https://github.com/xiaokelongxia/PPim/releases/tag/v0.4.32)
+
 | 平台 | 文件 | 安装方式 |
 | --- | --- | --- |
 | macOS（Apple Silicon / Intel） | `PPim-v0.4.32-macos-universal.dmg` | 打开镜像，将 PPim 拖入 Applications |
@@ -17,6 +19,6 @@
 | Linux x86_64 | `PPim.Linux.x86_64.AppImage` | 赋予执行权限后运行 |
 | Linux x86_64 压缩包 | `PPim.Linux.x86_64.tar.gz` | 解压后运行 bin/ppim |
 
-本次 Windows 安装包未使用发布者证书签名；macOS 安装包使用临时签名，未经过 Apple 公证。系统可能要求手动确认后才能打开。请仅从本仓库下载，SHA-256 与文件大小见对应平台的 `latest-*.json`。
+本次 Windows 安装包未使用发布者证书签名；macOS 安装包使用临时签名，未经过 Apple 公证。系统可能要求手动确认后才能打开。请从官网或本仓库下载，SHA-256 校验值见官网下载中心，文件大小与校验值也可查看对应平台的 `latest-*.json`。
 
 打开软件后，在 AI Gateway 页面或「帮助 → 关于 PPim」查看 PPToken 介绍与官网链接。PPToken 为可选服务，访问链接不会自动更换模型渠道。
