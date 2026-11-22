@@ -75,7 +75,7 @@ jobs:
 
           cp target/release/ppim "$PACKAGE_DIR/bin/ppim"
           cp packaging/linux/ppim.desktop "$PACKAGE_DIR/share/applications/ppim.desktop"
-          cp packaging/icons/dolphin-rounded-256.png "$PACKAGE_DIR/share/icons/hicolor/256x256/apps/ppim.png"
+          cp packaging/icons/ppim-256.png "$PACKAGE_DIR/share/icons/hicolor/256x256/apps/ppim.png"
           cp README.md README.en.md LICENSE NOTICE "$PACKAGE_DIR/"
           if [ -f config.example.toml ]; then
             cp config.example.toml "$PACKAGE_DIR/"
@@ -98,7 +98,7 @@ jobs:
 
           cp target/release/ppim "$APPDIR/usr/bin/ppim"
           cp packaging/linux/ppim.desktop "$APPDIR/usr/share/applications/ppim.desktop"
-          cp packaging/icons/dolphin-rounded-256.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/ppim.png"
+          cp packaging/icons/ppim-256.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/ppim.png"
           mkdir -p "$APPDIR/usr/share/doc/ppim"
           cp LICENSE NOTICE "$APPDIR/usr/share/doc/ppim/"
           desktop-file-validate "$APPDIR/usr/share/applications/ppim.desktop"

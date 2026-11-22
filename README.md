@@ -1,6 +1,8 @@
 <!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # PPim
 
+<p align="center"><img src="packaging/brand/ppimlogo.jpeg" width="128" alt="PPim Logo"></p>
+
 [English](README.en.md)
 
 **PPim** 是一款开源的 Codex 远程控制与 AI 网关工具，让手机和电脑上的 AI 编程协作更方便。通过飞书、微信、Telegram 等聊天工具，你可以远程发起任务、查看进度、处理审批，并继续本地的 Codex 会话。内置 AI Gateway 支持多模型渠道配置、模型映射和请求日志，也可搭配 [PPToken（pptoken.cc）](https://pptoken.cc/) API 中转服务使用。支持 macOS、Windows 和 Linux，采用 Apache-2.0 协议开源，方便个人使用与二次开发。
@@ -64,9 +66,9 @@ Codex App 和 VS Code 插件通常只需要：下载程序 -> 配置 AI Gateway 
 
 | 平台 | 下载文件 | 安装方式 |
 | --- | --- | --- |
-| macOS（Apple Silicon / Intel） | `PPim-v0.4.31-macos-universal.dmg` | 打开并将 PPim 拖入 Applications |
-| Windows x64 | `PPim-v0.4.31-windows-x64.msi` | 运行安装程序 |
-| Windows x64 便携版 | `PPim-v0.4.31-windows-x64.zip` | 解压并运行 PPim.exe |
+| macOS（Apple Silicon / Intel） | `PPim-v0.4.32-macos-universal.dmg` | 打开并将 PPim 拖入 Applications |
+| Windows x64 | `PPim-v0.4.32-windows-x64.msi` | 运行安装程序 |
+| Windows x64 便携版 | `PPim-v0.4.32-windows-x64.zip` | 解压并运行 PPim.exe |
 | Linux x86_64 | `PPim.Linux.x86_64.AppImage` | 执行 `chmod +x PPim.Linux.x86_64.AppImage` 后运行 |
 
 本次 Windows 包未使用发布者证书签名；macOS 包使用临时签名，未经过 Apple 公证，首次打开可能需要在系统安全设置中手动确认。请仅从本仓库下载，校验信息见发布页的 `latest-*.json`。

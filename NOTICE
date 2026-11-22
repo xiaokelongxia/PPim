@@ -20,3 +20,7 @@ workflow's RELEASE_TAG expression; release behavior is unchanged.
 PPim 0.4.31: add a PPToken introduction card to AI Gateway and prepare
 PPim desktop installers. macOS packaging supports ad-hoc signing when
 Developer ID credentials are not configured; metadata reports this accurately.
+
+Changes made on 2026-11-22 (PPim 0.4.32): replace PPim application,
+tray, installer and README branding with the owner-supplied ppimlogo.jpeg.
+Generated PNG, ICO and ICNS resources preserve the supplied artwork.

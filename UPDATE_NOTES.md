@@ -1,4 +1,3 @@
-- 软件界面与安装包统一更名为 PPim。
-- AI Gateway 页面新增 PPToken API 中转站介绍及官网链接。
-- 关于窗口提供中英文 PPToken 介绍和可点击链接。
-- 提供 macOS、Windows 和 Linux 桌面安装包。
+- 全新 PPim 绿色 PP 标志，统一应用窗口、托盘和桌面安装包图标。
+- macOS、Windows 和 Linux 均使用同一套品牌资源。
+- 保留远程控制、IM 接入、AI Gateway 和 PPToken 介绍功能。

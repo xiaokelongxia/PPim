@@ -612,8 +612,8 @@ fn render_disabled_status_icon_bitmap(kind: StatusIconKind, size: usize) -> Bitm
 pub(super) fn app_icon_bitmap(size: usize) -> Bitmap {
     cached_icon(IconCacheKey::App(size), || {
         png_brand_bitmap(
-            "dolphin-rounded-256.png",
-            include_bytes!("../../packaging/icons/dolphin-rounded-256.png"),
+            "ppim-256.png",
+            include_bytes!("../../packaging/icons/ppim-256.png"),
             size,
         )
     })

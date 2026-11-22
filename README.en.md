@@ -1,6 +1,8 @@
 <!-- Modified for PPim by xiaokelongxia on 2026-11-16: branding and PPToken links; see NOTICE. -->
 # PPim
 
+<p align="center"><img src="packaging/brand/ppimlogo.jpeg" width="128" alt="PPim Logo"></p>
+
 [中文说明](README.md)
 
 PPim is derived from [happy-loki/codexhub](https://github.com/happy-loki/codexhub). It keeps the upstream functionality and visual design, changes the project branding, and adds PPToken information and links. It remains licensed under [Apache-2.0](LICENSE), with upstream copyright and contribution history preserved; see [NOTICE](NOTICE). Preview images are from the upstream project.
@@ -63,9 +65,9 @@ Download the package for your platform from the [latest PPim release](https://gi
 
 | Platform | File | Installation |
 | --- | --- | --- |
-| macOS (Apple Silicon / Intel) | `PPim-v0.4.31-macos-universal.dmg` | Open and drag PPim into Applications |
-| Windows x64 | `PPim-v0.4.31-windows-x64.msi` | Run the installer |
-| Windows x64 portable | `PPim-v0.4.31-windows-x64.zip` | Extract and run PPim.exe |
+| macOS (Apple Silicon / Intel) | `PPim-v0.4.32-macos-universal.dmg` | Open and drag PPim into Applications |
+| Windows x64 | `PPim-v0.4.32-windows-x64.msi` | Run the installer |
+| Windows x64 portable | `PPim-v0.4.32-windows-x64.zip` | Extract and run PPim.exe |
 | Linux x86_64 | `PPim.Linux.x86_64.AppImage` | Run `chmod +x PPim.Linux.x86_64.AppImage`, then open it |
 
 The initial Windows packages do not have a publisher certificate. The macOS app is ad-hoc signed and is not Apple-notarized; opening it may require manual confirmation in system security settings. Download only from this repository. Checksums are included in the release's `latest-*.json` files.
