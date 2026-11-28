@@ -93,6 +93,7 @@ pub(super) fn run(app: App, frame: Frame, notebook: Notebook, handles: UiHandles
             notebook.set_selection(next % 4);
             let (width,height) = cases[next / 4];
             frame.set_size(frame.from_dip(Size::new(width,height)));
+            frame.centre();
             handles.root.layout();
             handles.root.fit_inside();
         }
