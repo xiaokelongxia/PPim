@@ -65,9 +65,9 @@ Visit the [PPim website](https://ppim.cc/) and download the package for your pla
 
 | Platform | File | Installation |
 | --- | --- | --- |
-| macOS (Apple Silicon / Intel) | `PPim-v0.4.32-macos-universal.dmg` | Open and drag PPim into Applications |
-| Windows x64 | `PPim-v0.4.32-windows-x64.msi` | Run the installer |
-| Windows x64 portable | `PPim-v0.4.32-windows-x64.zip` | Extract and run PPim.exe |
+| macOS (Apple Silicon / Intel) | `PPim-v1.01-macos-universal.dmg` | Open and drag PPim into Applications |
+| Windows x64 | `PPim-v1.01-windows-x64.msi` | Run the installer |
+| Windows x64 portable | `PPim-v1.01-windows-x64.zip` | Extract and run PPim.exe |
 | Linux x86_64 | `PPim.Linux.x86_64.AppImage` | Run `chmod +x PPim.Linux.x86_64.AppImage`, then open it |
 
 The initial Windows packages do not have a publisher certificate. The macOS app is ad-hoc signed and is not Apple-notarized; opening it may require manual confirmation in system security settings. Download from the official website or this repository. Checksums are available as `SHA256SUMS.txt` in the website download center and in the release's `latest-*.json` files.

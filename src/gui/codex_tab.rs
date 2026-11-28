@@ -57,7 +57,7 @@ pub(super) struct CodexTab {
 
 pub(super) fn create(parent: &Notebook, text: GuiText) -> CodexTab {
     let page = ScrolledWindow::builder(parent)
-        .with_style(ScrolledWindowStyle::VScroll)
+        .with_style(ScrolledWindowStyle::VScroll | ScrolledWindowStyle::HScroll)
         .build();
     page.set_background_color(theme::theme().bg_card_alt);
     let sizer = BoxSizer::builder(Orientation::Vertical).build();
@@ -103,8 +103,9 @@ pub(super) fn create(parent: &Notebook, text: GuiText) -> CodexTab {
         SizerFlag::Left | SizerFlag::Right | SizerFlag::Top,
         10,
     );
-    let local_config_actions = BoxSizer::builder(Orientation::Horizontal).build();
-    local_config_actions.add_stretch_spacer(1);
+    let local_config_actions = WrapSizer::builder(Orientation::Horizontal)
+        .with_flags(WrapSizerFlag::RemoveLeadingSpaces)
+        .build();
     local_config_actions.add(
         &enhanced_launch_button,
         0,
@@ -204,13 +205,9 @@ pub(super) fn create(parent: &Notebook, text: GuiText) -> CodexTab {
             .map(|model| model.slug.clone())
             .collect(),
     );
-    let model_grid = FlexGridSizer::builder(0, 3)
-        .with_vgap(8)
-        .with_hgap(24)
+    let model_grid = WrapSizer::builder(Orientation::Horizontal)
+        .with_flags(WrapSizerFlag::RemoveLeadingSpaces)
         .build();
-    for col in 0..3 {
-        model_grid.add_growable_col(col, 1);
-    }
     let mut model_checks = Vec::new();
     for model in &model_options {
         let label = if model.display_name == model.slug {
@@ -227,8 +224,8 @@ pub(super) fn create(parent: &Notebook, text: GuiText) -> CodexTab {
         model_grid.add(
             &checkbox,
             0,
-            SizerFlag::Expand | SizerFlag::AlignCenterVertical,
-            0,
+            SizerFlag::Right | SizerFlag::Bottom | SizerFlag::AlignCenterVertical,
+            12,
         );
         model_checks.push(checkbox);
     }
@@ -261,9 +258,16 @@ pub(super) fn create(parent: &Notebook, text: GuiText) -> CodexTab {
     );
 
     page.set_sizer(sizer, true);
-    page.set_scroll_rate(0, 10);
-    page.layout();
-    page.fit_inside();
+    super::layout::configure_page(
+        page,
+        &[
+            local_config_hint,
+            session_hint,
+            models_hint,
+            models_scope_warning,
+            models_warning,
+        ],
+    );
 
     CodexTab {
         page,

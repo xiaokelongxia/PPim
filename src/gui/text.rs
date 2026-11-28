@@ -49,8 +49,8 @@ impl GuiText {
 
     pub(super) fn version(self) -> String {
         match self.locale {
-            GuiLocale::ZhCn => format!("版本 {}", env!("CARGO_PKG_VERSION")),
-            GuiLocale::EnUs => format!("Version {}", env!("CARGO_PKG_VERSION")),
+            GuiLocale::ZhCn => format!("版本 {}", include_str!("../../VERSION").trim()),
+            GuiLocale::EnUs => format!("Version {}", include_str!("../../VERSION").trim()),
         }
     }
 

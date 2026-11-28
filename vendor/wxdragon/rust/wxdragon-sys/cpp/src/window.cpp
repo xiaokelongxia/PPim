@@ -159,6 +159,30 @@ wxd_Window_GetBestSize(wxd_Window_t* window)
     return result;
 }
 
+WXD_EXPORTED void
+wxd_Window_InvalidateBestSize(wxd_Window_t* window)
+{
+    if (auto* win = reinterpret_cast<wxWindow*>(window)) {
+        win->InvalidateBestSize();
+    }
+}
+
+WXD_EXPORTED wxd_Size
+wxd_Window_FromDIP(wxd_Window_t* window, wxd_Size size)
+{
+    auto converted = wxWindow::FromDIP(wxSize(size.width, size.height),
+        reinterpret_cast<wxWindow*>(window));
+    return { converted.x, converted.y };
+}
+
+WXD_EXPORTED wxd_Size
+wxd_Window_ToDIP(wxd_Window_t* window, wxd_Size size)
+{
+    auto converted = wxWindow::ToDIP(wxSize(size.width, size.height),
+        reinterpret_cast<wxWindow*>(window));
+    return { converted.x, converted.y };
+}
+
 // ADDED: Implementation for wxd_Window_SetToolTip
 WXD_EXPORTED void
 wxd_Window_SetToolTip(wxd_Window_t* window, const char* tipString)

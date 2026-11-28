@@ -106,14 +106,15 @@ jobs:
             echo "Could not read package version from Cargo.toml" >&2
             exit 1
           fi
+          PUBLIC_VERSION="$(cat VERSION)"
           if [ -n "$RELEASE_TAG" ]; then
-            if [ "$RELEASE_TAG" != "v$CARGO_VERSION" ]; then
-              echo "Release tag does not match Cargo.toml: $RELEASE_TAG != v$CARGO_VERSION" >&2
+            if [ "$RELEASE_TAG" != "$PUBLIC_VERSION" ]; then
+              echo "Release tag does not match VERSION: $RELEASE_TAG != $PUBLIC_VERSION" >&2
               exit 1
             fi
             APP_VERSION="$RELEASE_TAG"
           else
-            APP_VERSION="v$CARGO_VERSION"
+            APP_VERSION="$PUBLIC_VERSION"
           fi
           {
             echo "APP_VERSION=$APP_VERSION"

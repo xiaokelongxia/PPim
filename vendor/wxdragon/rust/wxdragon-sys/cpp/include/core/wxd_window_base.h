@@ -19,6 +19,12 @@ wxd_Window_Layout(wxd_Window_t* window);
 WXD_EXPORTED wxd_Size
 wxd_Window_GetBestSize(wxd_Window_t* window);
 WXD_EXPORTED void
+wxd_Window_InvalidateBestSize(wxd_Window_t* window);
+WXD_EXPORTED wxd_Size
+wxd_Window_FromDIP(wxd_Window_t* window, wxd_Size size);
+WXD_EXPORTED wxd_Size
+wxd_Window_ToDIP(wxd_Window_t* window, wxd_Size size);
+WXD_EXPORTED void
 wxd_Window_Destroy(wxd_Window_t* window); // Generic destroy
 WXD_EXPORTED void
 wxd_Window_SetBackgroundColor(wxd_Window_t* window, wxd_Colour_t color);

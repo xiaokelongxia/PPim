@@ -336,7 +336,7 @@ fn build_update_check_outcome(
     text: GuiText,
     release: LatestReleaseInfo,
 ) -> Result<UpdateCheckOutcome, String> {
-    let current_version = env!("CARGO_PKG_VERSION").to_string();
+    let current_version = include_str!("../../VERSION").trim().to_string();
     let latest_version = release.version.trim().to_string();
     if latest_version.is_empty() {
         return Err(text.release_missing_version().to_string());
@@ -842,6 +842,13 @@ fn parse_version_segments(text: GuiText, version: &str) -> Result<Vec<u64>, Stri
         .split(['-', '+'])
         .next()
         .unwrap_or_default();
+    // Public v1.01 is packaged as SemVer/MSI 1.0.1. Treat them as the same
+    // version so installing it does not leave an update permanently available.
+    let normalized = if normalized == "1.01" {
+        "1.0.1"
+    } else {
+        normalized
+    };
     let segments = normalized
         .split('.')
         .map(|segment| {
@@ -861,6 +868,15 @@ fn parse_version_segments(text: GuiText, version: &str) -> Result<Vec<u64>, Stri
 mod update_tests {
     use super::super::text::{GuiLocale, GuiText};
     use super::*;
+
+    #[test]
+    fn public_v101_matches_installed_version_and_upgrades_0432() {
+        let text = GuiText::new(GuiLocale::ZhCn);
+        assert!(!is_version_newer(text, "v1.01", "1.0.1").unwrap());
+        assert!(!is_version_newer(text, "1.0.1", "v1.01").unwrap());
+        assert!(is_version_newer(text, "v1.01", "0.4.32").unwrap());
+        assert!(is_version_newer(text, "1.0.2", "v1.01").unwrap());
+    }
 
     #[test]
     fn update_transport_errors_preserve_direct_and_proxy_causes() {
