@@ -66,9 +66,9 @@ Codex App 和 VS Code 插件通常只需要：下载程序 -> 配置 AI Gateway 
 
 | 平台 | 下载文件 | 安装方式 |
 | --- | --- | --- |
-| macOS（Apple Silicon / Intel） | `PPim-v0.4.32-macos-universal.dmg` | 打开并将 PPim 拖入 Applications |
-| Windows x64 | `PPim-v0.4.32-windows-x64.msi` | 运行安装程序 |
-| Windows x64 便携版 | `PPim-v0.4.32-windows-x64.zip` | 解压并运行 PPim.exe |
+| macOS（Apple Silicon / Intel） | `PPim-v1.01-macos-universal.dmg` | 打开并将 PPim 拖入 Applications |
+| Windows x64 | `PPim-v1.01-windows-x64.msi` | 运行安装程序 |
+| Windows x64 便携版 | `PPim-v1.01-windows-x64.zip` | 解压并运行 PPim.exe |
 | Linux x86_64 | `PPim.Linux.x86_64.AppImage` | 执行 `chmod +x PPim.Linux.x86_64.AppImage` 后运行 |
 
 本次 Windows 包未使用发布者证书签名；macOS 包使用临时签名，未经过 Apple 公证，首次打开可能需要在系统安全设置中手动确认。请从官网或本仓库下载，校验信息见官网下载中心的 `SHA256SUMS.txt` 或发布页的 `latest-*.json`。
