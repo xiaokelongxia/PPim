@@ -103,7 +103,9 @@ pub(super) fn create(parent: &Notebook, text: GuiText) -> CodexTab {
         SizerFlag::Left | SizerFlag::Right | SizerFlag::Top,
         10,
     );
-    let local_config_actions = WrapSizer::builder(Orientation::Horizontal).build();
+    let local_config_actions = WrapSizer::builder(Orientation::Horizontal)
+        .with_flags(WrapSizerFlag::RemoveLeadingSpaces)
+        .build();
     local_config_actions.add(
         &enhanced_launch_button,
         0,
@@ -203,7 +205,9 @@ pub(super) fn create(parent: &Notebook, text: GuiText) -> CodexTab {
             .map(|model| model.slug.clone())
             .collect(),
     );
-    let model_grid = WrapSizer::builder(Orientation::Horizontal).build();
+    let model_grid = WrapSizer::builder(Orientation::Horizontal)
+        .with_flags(WrapSizerFlag::RemoveLeadingSpaces)
+        .build();
     let mut model_checks = Vec::new();
     for model in &model_options {
         let label = if model.display_name == model.slug {

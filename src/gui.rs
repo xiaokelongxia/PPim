@@ -899,7 +899,9 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
         10,
     );
     let (add_im_static_box, add_im_box) = card_section(&feishu_page, text.add_bot());
-    let add_im_actions = WrapSizer::builder(Orientation::Horizontal).build();
+    let add_im_actions = WrapSizer::builder(Orientation::Horizontal)
+        .with_flags(WrapSizerFlag::RemoveLeadingSpaces)
+        .build();
     let change_bot_button = Button::builder(&add_im_static_box)
         .with_label(text.add_feishu_bot())
         .build();
@@ -991,7 +993,9 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
     request_log_cleanup_status.show(false);
     request_log_cleanup_status.set_min_size(Size::new(220, -1));
     request_log_cleanup_status.set_foreground_color(theme::theme().error);
-    let request_log_toolbar = WrapSizer::builder(Orientation::Horizontal).build();
+    let request_log_toolbar = WrapSizer::builder(Orientation::Horizontal)
+        .with_flags(WrapSizerFlag::RemoveLeadingSpaces)
+        .build();
     request_log_toolbar.add(&request_log_hint, 0, SizerFlag::AlignCenterVertical, 0);
     request_log_toolbar.add(
         &request_log_disabled_hint,

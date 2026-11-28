@@ -320,7 +320,9 @@ fn build_status_panel<W: WxWidget>(
     if compact {
         row.add_sizer(&text_col, 1, SizerFlag::Expand, 0);
     } else {
-        row.add_sizer(&text_col, 1, SizerFlag::AlignCenterVertical, 0);
+        // Only the outer spacers stretch. Giving the text the same proportion
+        // tripled its required width and forced the IM group onto another row.
+        row.add_sizer(&text_col, 0, SizerFlag::AlignCenterVertical, 0);
     }
     if center_content {
         row.add_stretch_spacer(1);
@@ -838,9 +840,12 @@ pub(super) fn set_status_panel(panel: &StatusPanel, state: &str, detail: &str, t
     panel.marker.set_foreground_color(tone_colour);
     panel.state.set_label(state);
     panel.state.set_foreground_color(tone_colour);
-    panel.detail.set_label(detail);
     panel.detail.set_foreground_color(t.ink_muted);
-    panel.detail.wrap(220);
+    super::layout::wrap_label(
+        panel.detail,
+        detail,
+        panel.detail.from_dip(Size::new(220, 0)).width,
+    );
     // Collapse the detail row while empty so the card keeps its compact
     // two-line height instead of reserving a blank third line.
     panel.detail.show(!detail.is_empty());
@@ -868,9 +873,12 @@ pub(super) fn set_im_channel_row(row: &ImChannelRow, state: &str, detail: &str, 
     row.marker.set_foreground_color(tone_colour);
     row.state.set_label(state);
     row.state.set_foreground_color(tone_colour);
-    row.detail.set_label(detail);
     row.detail.set_foreground_color(t.ink_muted);
-    row.detail.wrap(220);
+    super::layout::wrap_label(
+        row.detail,
+        detail,
+        row.detail.from_dip(Size::new(220, 0)).width,
+    );
     row.detail.show(!detail.is_empty());
     if let Some(parent) = row.state.get_parent() {
         super::layout::relayout_ancestors(&parent);
@@ -894,9 +902,12 @@ pub(super) fn set_disabled_status_panel(panel: &StatusPanel, state: &str, detail
     panel.marker.set_foreground_color(muted);
     panel.state.set_label(state);
     panel.state.set_foreground_color(muted);
-    panel.detail.set_label(detail);
     panel.detail.set_foreground_color(muted);
-    panel.detail.wrap(190);
+    super::layout::wrap_label(
+        panel.detail,
+        detail,
+        panel.detail.from_dip(Size::new(190, 0)).width,
+    );
     panel.detail.show(!detail.is_empty());
     super::layout::relayout_ancestors(&panel.panel);
     panel.panel.refresh(true, None);

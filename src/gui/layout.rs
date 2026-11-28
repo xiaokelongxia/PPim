@@ -3,6 +3,37 @@ use std::{cell::Cell, rc::Rc};
 
 use wxdragon::prelude::*;
 
+/// wxMSW wraps at spaces, so a long Chinese sentence can remain one line.
+/// Keep its word wrapping, then split any remaining oversized line using the
+/// actual font metrics. The sizer can now reserve the complete text height.
+pub(super) fn wrap_label(label: StaticText, content: &str, width: i32) {
+    let width = width.max(1);
+    label.set_label(content);
+    label.wrap(width);
+    let wrapped = label.get_label();
+    let mut result = String::new();
+    for (index, line) in wrapped.split('\n').enumerate() {
+        if index > 0 {
+            result.push('\n');
+        }
+        let mut current = String::new();
+        for ch in line.chars() {
+            let previous_len = current.len();
+            current.push(ch);
+            if previous_len > 0 && label.get_text_extent(&current).width > width {
+                result.push_str(&current[..previous_len]);
+                result.push('\n');
+                current.clear();
+                current.push(ch);
+            }
+        }
+        result.push_str(&current);
+    }
+    if result != wrapped {
+        label.set_label(&result);
+    }
+}
+
 /// A panel's best size is cached by wx. Updating a descendant's label or
 /// visibility must invalidate the enclosing cards before the outer layout.
 pub(super) fn relayout_ancestors<W: WxWidget>(window: &W) {
@@ -31,8 +62,7 @@ pub(super) fn configure_page(page: ScrolledWindow, paragraphs: &[StaticText]) {
             .max(page.from_dip(Size::new(160, 0)).width);
         if last_width.replace(width) != width {
             for (label, original) in &paragraphs {
-                label.set_label(original);
-                label.wrap(width);
+                wrap_label(*label, original, width);
                 if let Some(card) = label.get_parent() {
                     card.invalidate_best_size();
                 }
