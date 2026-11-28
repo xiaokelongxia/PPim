@@ -372,6 +372,26 @@ pub trait WxWidget: std::any::Any {
         }
     }
 
+    /// Invalidates the cached best size after changing nested sizer contents.
+    fn invalidate_best_size(&self) {
+        let handle = self.handle_ptr();
+        if !handle.is_null() {
+            unsafe { ffi::wxd_Window_InvalidateBestSize(handle) };
+        }
+    }
+
+    /// Converts device-independent dimensions to pixels using this window's DPI.
+    fn from_dip(&self, size: Size) -> Size {
+        let converted = unsafe { ffi::wxd_Window_FromDIP(self.handle_ptr(), size.into()) };
+        Size::new(converted.width, converted.height)
+    }
+
+    /// Converts pixel dimensions to device-independent dimensions.
+    fn to_dip(&self, size: Size) -> Size {
+        let converted = unsafe { ffi::wxd_Window_ToDIP(self.handle_ptr(), size.into()) };
+        Size::new(converted.width, converted.height)
+    }
+
     /// Shows or hides the widget.
     fn show(&self, show: bool) {
         let handle = self.handle_ptr();

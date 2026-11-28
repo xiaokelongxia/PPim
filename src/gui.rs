@@ -141,6 +141,9 @@ mod chatgpt;
 mod codex_tab;
 mod daemon;
 mod im_accounts;
+mod layout;
+#[cfg(feature = "gui-layout-check")]
+mod layout_check;
 mod onboarding;
 mod provider;
 mod request_log_detail;
@@ -188,8 +191,7 @@ use self::widgets::{
     app_icon_bitmap, apply_dataview_theme, apply_notebook_theme, card_section,
     centered_status_panel, dataview_table_style, im_status_panel, lucide_icon_bitmap,
     provider_logo_bitmap, set_disabled_status_panel, set_im_channel_row, set_status_panel,
-    status_icon_bitmap, status_panel, table_cell_attr, text_field_row, topology_connector,
-    topology_splitter,
+    status_icon_bitmap, status_panel, table_cell_attr, text_field_row,
 };
 
 #[derive(Clone)]
@@ -363,16 +365,21 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
     // on small or scaled laptop displays never open into a window that is taller
     // than the screen (which pushes the primary action buttons off-screen and
     // forces scrolling to find them).
-    let frame_size = initial_frame_size();
     let frame = Frame::builder()
         .with_title("PPim")
         // Keep the first launch within smaller laptop work areas. The tab pages
         // own their scrolling, so the frame itself should not exceed the screen.
-        .with_size(frame_size)
+        .with_size(Size::new(PREFERRED_FRAME_WIDTH, PREFERRED_FRAME_HEIGHT))
         .build();
     // Never let the window shrink below a floor where the primary buttons stop
     // fitting, but never force it larger than the screen work area either.
-    frame.set_min_size(min_frame_size(frame_size));
+    let frame_size = initial_frame_size(&frame);
+    frame.set_size(frame_size);
+    let minimum = frame.from_dip(Size::new(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
+    frame.set_min_size(Size::new(
+        minimum.width.min(frame_size.width),
+        minimum.height.min(frame_size.height),
+    ));
     app.set_top_window(&frame);
     frame.set_icon(&app_icon_bitmap(48));
     let update_check_in_flight = Arc::new(AtomicBool::new(false));
@@ -410,8 +417,20 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
         .add_initial_text(0, &text.version())
         .build();
 
-    let root = Panel::builder(&frame).build();
+    let root = ScrolledWindow::builder(&frame)
+        .with_style(ScrolledWindowStyle::VScroll | ScrolledWindowStyle::HScroll)
+        .build();
+    root.set_min_size(Size::new(0, 0));
+    root.set_scroll_rate(12, 12);
     root.set_background_color(app_theme.bg_app);
+    #[cfg(feature = "gui-layout-check")]
+    if let Ok(points) = std::env::var("PPIM_LAYOUT_FONT_POINTS")
+        && let Ok(points) = points.parse::<i32>()
+        && let Some(mut font) = root.get_font()
+    {
+        font.set_point_size(points);
+        root.set_font(&font);
+    }
     // wxMSW omits wxFULL_REPAINT_ON_RESIZE by default, so a resize only repaints
     // the newly exposed strip and the rest of the window keeps stale pixels,
     // smearing labels and bitmaps into vertical "ghost" streaks. Enable full
@@ -422,21 +441,24 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
     let root_sizer = BoxSizer::builder(Orientation::Vertical).build();
 
     let (status_box, status_section) = card_section(&root, text.status_overview());
-    let status_row = BoxSizer::builder(Orientation::Horizontal).build();
+    status_box.set_min_size(Size::new(0, -1));
+    let status_row = WrapSizer::builder(Orientation::Horizontal).build();
+    let entry_panel = Panel::builder(&status_box).build();
+    entry_panel.set_background_color(app_theme.bg_card);
     let codex_status = status_panel(
-        &status_box,
+        &entry_panel,
         text.codex_control_channel(),
         StatusIconKind::Codex,
         text,
     );
     let vscode_status = status_panel(
-        &status_box,
+        &entry_panel,
         text.vscode_extension(),
         StatusIconKind::VsCodeCodex,
         text,
     );
     let cli_status = status_panel(
-        &status_box,
+        &entry_panel,
         text.codex_cli(),
         StatusIconKind::CodexCli,
         text,
@@ -474,42 +496,27 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
     );
     service_settings_button.hide();
     let im_status = im_status_panel(&status_box, text);
-    let entry_connector = topology_connector(&status_box);
-    let bridge_connector = topology_splitter(&status_box);
     let entry_column = BoxSizer::builder(Orientation::Vertical).build();
     entry_column.add(
         &codex_status.panel,
-        1,
+        0,
         SizerFlag::Expand | SizerFlag::Bottom,
         4,
     );
     entry_column.add(
         &vscode_status.panel,
-        1,
+        0,
         SizerFlag::Expand | SizerFlag::Bottom,
         4,
     );
-    entry_column.add(&cli_status.panel, 1, SizerFlag::Expand, 0);
-    status_row.add_sizer(&entry_column, 1, SizerFlag::Expand | SizerFlag::All, 6);
-    status_row.add(
-        &entry_connector,
-        0,
-        SizerFlag::AlignCenterVertical | SizerFlag::Left | SizerFlag::Right,
-        4,
-    );
-    status_row.add(
-        &service_status.panel,
-        1,
-        SizerFlag::Expand | SizerFlag::All,
-        6,
-    );
-    status_row.add(
-        &bridge_connector,
-        0,
-        SizerFlag::AlignCenterVertical | SizerFlag::Left | SizerFlag::Right,
-        2,
-    );
-    status_row.add(&im_status.panel, 1, SizerFlag::Expand | SizerFlag::All, 6);
+    entry_column.add(&cli_status.panel, 0, SizerFlag::Expand, 0);
+    entry_panel.set_sizer(entry_column, true);
+    // Size groups from their content, then wrap whole groups on smaller screens.
+    // Equal box-sizer proportions previously multiplied the widest IM column
+    // across all three columns, forcing the dashboard beyond the viewport.
+    for panel in [entry_panel, service_status.panel, im_status.panel] {
+        status_row.add(&panel, 0, SizerFlag::Expand | SizerFlag::All, 6);
+    }
     status_section.add_sizer(
         &status_row,
         0,
@@ -524,6 +531,7 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
     );
 
     let notebook = Notebook::builder(&root).build();
+    notebook.set_min_size(notebook.from_dip(Size::new(640, 360)));
     apply_notebook_theme(&notebook);
     let tab_icons = create_main_tab_icons(&notebook);
 
@@ -532,7 +540,7 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
 
     // --- AI Gateway Tab ---
     let ai_gw_page = ScrolledWindow::builder(&notebook)
-        .with_style(ScrolledWindowStyle::VScroll)
+        .with_style(ScrolledWindowStyle::VScroll | ScrolledWindowStyle::HScroll)
         .build();
     ai_gw_page.set_background_color(theme::theme().bg_card_alt);
     enable_full_repaint_on_resize(&ai_gw_page);
@@ -744,12 +752,10 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
         10,
     );
     ai_gw_page.set_sizer(ai_gw_sizer, true);
-    ai_gw_page.set_scroll_rate(0, 10);
-    ai_gw_page.layout();
-    ai_gw_page.fit_inside();
+    layout::configure_page(ai_gw_page, &[pptoken_intro]);
 
     let feishu_page = ScrolledWindow::builder(&notebook)
-        .with_style(ScrolledWindowStyle::VScroll)
+        .with_style(ScrolledWindowStyle::VScroll | ScrolledWindowStyle::HScroll)
         .build();
     feishu_page.set_background_color(theme::theme().bg_card_alt);
     enable_full_repaint_on_resize(&feishu_page);
@@ -893,7 +899,7 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
         10,
     );
     let (add_im_static_box, add_im_box) = card_section(&feishu_page, text.add_bot());
-    let add_im_actions = BoxSizer::builder(Orientation::Horizontal).build();
+    let add_im_actions = WrapSizer::builder(Orientation::Horizontal).build();
     let change_bot_button = Button::builder(&add_im_static_box)
         .with_label(text.add_feishu_bot())
         .build();
@@ -939,9 +945,7 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
         8,
     );
     feishu_page.set_sizer(feishu_sizer, true);
-    feishu_page.set_scroll_rate(0, 10);
-    feishu_page.layout();
-    feishu_page.fit_inside();
+    layout::configure_page(feishu_page, &[im_access_hint, wechat_context_warning]);
 
     // --- Request Logs Tab ---
     let request_logs_page = Panel::builder(&notebook).build();
@@ -985,9 +989,9 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
         .with_label("")
         .build();
     request_log_cleanup_status.show(false);
-    request_log_cleanup_status.set_min_size(Size::new(220, 24));
+    request_log_cleanup_status.set_min_size(Size::new(220, -1));
     request_log_cleanup_status.set_foreground_color(theme::theme().error);
-    let request_log_toolbar = BoxSizer::builder(Orientation::Horizontal).build();
+    let request_log_toolbar = WrapSizer::builder(Orientation::Horizontal).build();
     request_log_toolbar.add(&request_log_hint, 0, SizerFlag::AlignCenterVertical, 0);
     request_log_toolbar.add(
         &request_log_disabled_hint,
@@ -995,7 +999,6 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
         SizerFlag::AlignCenterVertical,
         0,
     );
-    request_log_toolbar.add_stretch_spacer(1);
     request_log_toolbar.add(
         &request_log_cleanup_status,
         0,
@@ -1136,6 +1139,7 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
         SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top | SizerFlag::Bottom,
         10,
     );
+    request_logs_page.set_min_size(Size::new(0, 0));
     request_logs_page.set_sizer(request_logs_sizer, true);
 
     notebook.add_page(&codex_tab.page, text.codex_tab(), true, tab_icons[0]);
@@ -1159,6 +1163,13 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
     let frame_sizer = BoxSizer::builder(Orientation::Vertical).build();
     frame_sizer.add(&root, 1, SizerFlag::Expand, 0);
     frame.set_sizer(frame_sizer, true);
+    root.on_size(move |event| {
+        status_box.invalidate_best_size();
+        root.layout();
+        root.fit_inside();
+        event.skip(true);
+    });
+    root.fit_inside();
     #[cfg(target_os = "windows")]
     {
         // Belt-and-suspenders for the resize ghosting: even with
@@ -1174,6 +1185,7 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
     }
 
     let handles = UiHandles {
+        root,
         text,
         service_status,
         service_settings_button,
@@ -1206,6 +1218,14 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
         request_log_model,
         request_log_disabled_hint,
     };
+
+    // The opt-in regression binary uses synthetic status only. It must return
+    // before starting the daemon, polling APIs, or installing action handlers.
+    #[cfg(feature = "gui-layout-check")]
+    if std::env::var_os("PPIM_LAYOUT_OUTPUT").is_some() {
+        layout_check::run(app, frame, notebook, handles);
+        return;
+    }
 
     let daemon_child: Rc<RefCell<Option<Child>>> = Rc::new(RefCell::new(None));
     let dashboard_refresh = DashboardRefresh::new(gui_tx.clone());
@@ -1932,7 +1952,8 @@ fn build_ui(app: App, single_instance_guard: GuiSingleInstanceGuard) {
     // whole first screen (status overview + active tab actions) is visible
     // without manual resizing.
     if let Some((work_w, work_h)) = screen_work_area_size()
-        && (work_w < PREFERRED_FRAME_WIDTH || work_h < PREFERRED_FRAME_HEIGHT)
+        && (work_w < frame.from_dip(Size::new(PREFERRED_FRAME_WIDTH, 0)).width
+            || work_h < frame.from_dip(Size::new(0, PREFERRED_FRAME_HEIGHT)).height)
     {
         frame.maximize(true);
     }
@@ -1971,27 +1992,14 @@ const MIN_FRAME_HEIGHT: i32 = 560;
 /// the window never opens taller or wider than the usable desktop. On small or
 /// scaled laptops this keeps the bottom action row (e.g. "save models") inside
 /// the first screen instead of below a scrollbar the user has to discover.
-fn initial_frame_size() -> Size {
+fn initial_frame_size(frame: &Frame) -> Size {
     let preferred = Size::new(PREFERRED_FRAME_WIDTH, PREFERRED_FRAME_HEIGHT);
-    match screen_work_area_size() {
-        Some((work_w, work_h)) => {
-            // Leave a small margin so the title bar and window borders stay on
-            // screen even when the reported work area is flush with the frame.
-            let max_w = (work_w - 32).max(MIN_FRAME_WIDTH);
-            let max_h = (work_h - 48).max(MIN_FRAME_HEIGHT);
-            Size::new(preferred.width.min(max_w), preferred.height.min(max_h))
-        }
-        None => preferred,
-    }
-}
-
-/// Never let `set_min_size` demand more than the screen can show; otherwise the
-/// floor itself would force off-screen content on very small displays.
-fn min_frame_size(frame_size: Size) -> Size {
-    Size::new(
-        MIN_FRAME_WIDTH.min(frame_size.width),
-        MIN_FRAME_HEIGHT.min(frame_size.height),
-    )
+    // wx constructors accept DIPs, but SetSize and SPI_GETWORKAREA use pixels.
+    // Convert the work area before clamping; otherwise Windows scales an
+    // already-clamped physical size a second time at 125–200% display scaling.
+    let work_area =
+        screen_work_area_size().map(|(width, height)| frame.to_dip(Size::new(width, height)));
+    frame.from_dip(layout::frame_size_for_work_area(preferred, work_area))
 }
 
 /// Return the usable desktop work area (excluding taskbar/dock) in pixels.
@@ -4529,22 +4537,6 @@ mod model_mapping_tests {
     }
 
     #[test]
-    fn min_frame_size_never_exceeds_actual_frame() {
-        // On a tiny window the floor must shrink with it, otherwise the min-size
-        // constraint would itself force off-screen content.
-        let tiny = Size::new(640, 400);
-        let floor = min_frame_size(tiny);
-        assert!(floor.width <= tiny.width);
-        assert!(floor.height <= tiny.height);
-
-        // On a roomy window the floor stays at the usable minimums.
-        let roomy = Size::new(1600, 1000);
-        let floor = min_frame_size(roomy);
-        assert_eq!(floor.width, MIN_FRAME_WIDTH);
-        assert_eq!(floor.height, MIN_FRAME_HEIGHT);
-    }
-
-    #[test]
     fn codex_app_status_ignores_unknown_connection_initialization() {
         let remote = RemoteControlStatus {
             connected: true,
@@ -5113,6 +5105,7 @@ fn handle_local_connection_selected(frame: &Frame, text: GuiText, mode: LocalCon
 
 #[derive(Clone)]
 struct UiHandles {
+    root: ScrolledWindow,
     text: GuiText,
     service_status: StatusPanel,
     service_settings_button: Button,
@@ -5550,6 +5543,8 @@ fn show_dashboard_starting(handles: &UiHandles) {
         StateTone::Muted,
     );
     set_actions_enabled(handles, false);
+    handles.root.layout();
+    handles.root.fit_inside();
 }
 
 fn show_dashboard_startup_error(handles: &UiHandles, detail: &str) {
@@ -5584,6 +5579,8 @@ fn show_dashboard_startup_error(handles: &UiHandles, detail: &str) {
         StateTone::Muted,
     );
     set_actions_enabled(handles, false);
+    handles.root.layout();
+    handles.root.fit_inside();
 }
 
 fn update_dashboard(handles: &UiHandles, snapshot: &DashboardSnapshot, daemon_starting: bool) {
@@ -5725,6 +5722,8 @@ fn update_dashboard(handles: &UiHandles, snapshot: &DashboardSnapshot, daemon_st
     } else {
         refresh_ai_gw_provider_list(handles, None);
     }
+    handles.root.layout();
+    handles.root.fit_inside();
 }
 
 fn refresh_service_settings_button(handles: &UiHandles, snapshot: &DashboardSnapshot) {
@@ -5737,7 +5736,8 @@ fn refresh_service_settings_button(handles: &UiHandles, snapshot: &DashboardSnap
     } else {
         handles.service_settings_button.hide();
     }
-    handles.service_status.panel.layout();
+    layout::relayout_ancestors(&handles.service_status.panel);
+    handles.root.fit_inside();
 }
 
 fn set_actions_enabled(handles: &UiHandles, enabled: bool) {

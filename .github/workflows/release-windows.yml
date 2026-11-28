@@ -46,7 +46,7 @@ jobs:
           if ($refType -eq "tag") {
             $appVersion = $refName
           } else {
-            $appVersion = "v$cargoVersion"
+            $appVersion = (Get-Content "VERSION" -Raw).Trim()
           }
 
           $productVersion = ($cargoVersion -split '[-+]')[0]
@@ -76,6 +76,36 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           cargo build --locked --release --features gui --bin ppim
+
+      - name: Check Native Windows Layout
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          # Preserve the normal binary; the check binary cannot run a daemon.
+          Copy-Item target/release/ppim.exe target/release/ppim-production.exe
+          cargo build --locked --release --features gui-layout-check --bin ppim
+          if ($LASTEXITCODE -ne 0) { throw "Layout check build failed" }
+          New-Item -ItemType Directory -Force target/layout-check | Out-Null
+          foreach ($points in @(9, 12, 18)) {
+            $env:PPIM_LAYOUT_FONT_POINTS = "$points"
+            $env:PPIM_LAYOUT_OUTPUT = Join-Path (Resolve-Path target/layout-check) "font-$points.json"
+            $process = Start-Process target/release/ppim.exe -ArgumentList gui -PassThru
+            if (-not $process.WaitForExit(90000)) {
+              $process.Kill()
+              throw "Layout check timed out at $points pt"
+            }
+            if (-not (Test-Path $env:PPIM_LAYOUT_OUTPUT)) { throw "Layout report missing" }
+            $result = Get-Content $env:PPIM_LAYOUT_OUTPUT -Raw | ConvertFrom-Json
+            if (-not $result.passed) { throw "Clipped content at $points pt; inspect layout artifacts" }
+          }
+          Move-Item -Force target/release/ppim-production.exe target/release/ppim.exe
+
+      - name: Upload Layout Evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPim-Windows-Layout
+          path: target/layout-check/
 
       - name: Sign Binaries
         if: env.HAS_WINDOWS_CODESIGN == 'true'
