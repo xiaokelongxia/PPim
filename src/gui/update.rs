@@ -336,7 +336,7 @@ fn build_update_check_outcome(
     text: GuiText,
     release: LatestReleaseInfo,
 ) -> Result<UpdateCheckOutcome, String> {
-    let current_version = env!("CARGO_PKG_VERSION").to_string();
+    let current_version = include_str!("../../VERSION").trim().to_string();
     let latest_version = release.version.trim().to_string();
     if latest_version.is_empty() {
         return Err(text.release_missing_version().to_string());
